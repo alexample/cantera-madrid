@@ -1,10 +1,10 @@
 {
- "osm_elementos": 543,
+ "osm_elementos": 1844,
  "osm_tipos": {
-  "way_con_centro": 482,
-  "relation_con_centro": 10,
-  "node": 51
+  "way_con_centro": 1585,
+  "relation_con_centro": 47,
+  "node": 212
  },
- "revisados": 471,
- "act": "2026-11-30T14:34:04Z"
+ "revisados": 472,
+ "act": "2026-11-30T15:48:50Z"
 }
