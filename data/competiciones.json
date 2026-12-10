@@ -379,6 +379,13 @@
 },
 {
 "tipo": "Futbol-7",
+"codigo": "28949613",
+"nombre": "FIESTA DEBUTANTES NAVIDAD GUACHIS",
+"categoria": "DEBUTANTE",
+"incluida": false
+},
+{
+"tipo": "Futbol-7",
 "codigo": "26738230",
 "nombre": "PRIMERA FEMENINO SENIOR F-7",
 "categoria": "PRIMERA FEMENINO SENIOR F-7",
