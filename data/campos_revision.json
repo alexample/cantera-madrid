@@ -10315,5 +10315,26 @@
 ],
 "tipo": "instalacion",
 "corregido": true
+},
+"28772616": {
+"nombre": "SS REYES -RAFAEL DELGADO ROSA -DEHESA BOYAL 1B (HA)",
+"localidad": "San Sebastián De Los Reyes",
+"rffm": [
+40.556964,
+-3.627421
+],
+"dir_consultada": "AVDA NAVARRONDAN, S/N|San Sebastián De Los Reyes",
+"direccion_nombre": "Avenida Navarrondán, Los Tempranales, San Sebastián de los Reyes, Comunidad de Madrid, 28700, España",
+"direccion_gps": [
+40.564036,
+-3.629791
+],
+"dist_rffm_direccion_km": 0.81,
+"navegacion": [
+40.556964,
+-3.627421
+],
+"tipo": "rffm",
+"corregido": false
 }
 }
