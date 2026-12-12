@@ -1,11 +1,11 @@
 {
- "act": "2026-12-11T21:09:58+00:00",
+ "act": "2026-12-12T07:21:50+00:00",
  "temporada": "2026-2027",
  "grupos": 430,
  "grupos_previstos": 430,
  "equipos": 5903,
  "campos": 474,
- "segundos": 677,
+ "segundos": 839,
  "peticiones": 1351,
  "errores": []
 }
