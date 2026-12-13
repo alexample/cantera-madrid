@@ -493,6 +493,65 @@ td.et{width:26px;padding:0 0 0 2px!important}
 #sheet a.red{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:8px;background:var(--rc);color:#fff;text-decoration:none;font-size:14px}
 a.red svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 details.hist summary{list-style:none;margin-top:6px}details.hist summary::-webkit-details-marker{display:none}details.hist summary::after{content:" ›";}
+
+/* ===== Minimal: blanco y negro, líneas finas, sin sombras ni degradados ===== */
+html[data-theme="minimal"]{--bg:#ffffff;--card:#ffffff;--ink:#111111;--muted:#6b6b6b;--line:#e2e2e2;--pitch:#ffffff;--pitch2:#111111;--chalk:#f4f4f4;--accent:#111111;--win:#111111;--draw:#8a8a8a;--loss:#d4d4d4;--bubble:#f4f4f4;--radius:4px;color-scheme:light}
+html[data-theme="minimal"] body{background:#fff;color:#111;letter-spacing:-.005em}
+html[data-theme="minimal"] *{box-shadow:none!important;text-shadow:none!important}
+html[data-theme="minimal"] header.top{background:#fff;color:#111;border-bottom:1px solid #111}
+html[data-theme="minimal"] .top h1{color:#111;text-transform:uppercase;letter-spacing:3px;font-weight:800}
+html[data-theme="minimal"] .top h1.tn{letter-spacing:.5px;text-transform:none}
+html[data-theme="minimal"] .top .sub{color:#6b6b6b;opacity:1}
+html[data-theme="minimal"] .iconbtn{background:#fff;color:#111;border:1px solid #111;border-radius:4px}
+html[data-theme="minimal"] .section-t{color:#111;text-transform:uppercase;letter-spacing:2px;font-size:11.5px;font-weight:700;margin:18px 2px 8px}
+html[data-theme="minimal"] .maincta{background:#111;color:#fff;border:none;border-radius:4px}
+html[data-theme="minimal"] .maincta b{text-transform:uppercase;letter-spacing:1.5px;font-size:14px}
+html[data-theme="minimal"] .maincta span{color:#bdbdbd}
+html[data-theme="minimal"] .maincta .ic{background:#fff!important;color:#111!important;border-radius:3px}
+html[data-theme="minimal"] .maincta+.maincta{margin-top:8px}
+html[data-theme="minimal"] .crest img,html[data-theme="minimal"] .chipeq img,html[data-theme="minimal"] .msg img{filter:grayscale(1)}
+html[data-theme="minimal"] .team{background:#fff;border:1px solid #111;border-radius:4px;margin-bottom:8px}
+html[data-theme="minimal"] .team[style*="--eq"]{border-left:4px solid var(--eq)!important}
+html[data-theme="minimal"] .team .nm,html[data-theme="minimal"] .team .side b{color:#111}
+html[data-theme="minimal"] .team .meta,html[data-theme="minimal"] .team .side{color:#6b6b6b}
+html[data-theme="minimal"] .crest{border:1px solid #111;filter:grayscale(1)}
+html[data-theme="minimal"] .crest.ci{background:#fff!important}
+html[data-theme="minimal"] .addbtn{border:1px dashed #111;color:#111;border-radius:4px;text-transform:uppercase;letter-spacing:1.5px;font-size:12.5px}
+html[data-theme="minimal"] .chip,html[data-theme="minimal"] .orden .chip,html[data-theme="minimal"] .chips .chip{background:#fff;color:#111;border:1px solid #111;border-radius:3px;font-weight:600}
+html[data-theme="minimal"] .orden .chip.on,html[data-theme="minimal"] .chip.on{background:#111;color:#fff}
+html[data-theme="minimal"] .tag,html[data-theme="minimal"] .badge{background:#111;color:#fff;border-radius:2px;text-transform:uppercase;letter-spacing:.6px}
+html[data-theme="minimal"] .bellbtn{background:transparent;color:#111;border:none}
+html[data-theme="minimal"] .msg{border-radius:4px}
+html[data-theme="minimal"] .msg.u{background:#111;color:#fff;border:none}
+html[data-theme="minimal"] .msg.b{background:#fff;border:1px solid #e2e2e2;color:#111}
+html[data-theme="minimal"] .blq{background:#fff;border:1px solid #111;border-radius:4px;margin-top:6px}
+html[data-theme="minimal"] .blq>summary b{text-transform:uppercase;letter-spacing:.8px;font-size:12.5px}
+html[data-theme="minimal"] .blq[open]>summary{background:#111;color:#fff;border-radius:3px 3px 0 0}
+html[data-theme="minimal"] .blq[open]>summary .small,html[data-theme="minimal"] .blq[open]>summary .blq-f{color:#cfcfcf}
+html[data-theme="minimal"] .blq-i{background:transparent;color:inherit;border:1px solid currentColor;border-radius:3px}
+html[data-theme="minimal"] .composer{background:#fff;border-top:1px solid #111}
+html[data-theme="minimal"] form.inp input{background:#fff;border:1px solid #111;color:#111;border-radius:4px}
+html[data-theme="minimal"] form.inp button,html[data-theme="minimal"] .composer .iconbtn{background:#111;color:#fff;border-radius:4px}
+html[data-theme="minimal"] .btn{background:#111;color:#fff;border:1px solid #111;border-radius:3px;text-transform:uppercase;letter-spacing:.8px;font-size:12.5px;font-weight:700}
+html[data-theme="minimal"] .btn.ghost{background:#fff;color:#111}
+html[data-theme="minimal"] .sw{background:#d4d4d4}html[data-theme="minimal"] .sw.on{background:#111}
+html[data-theme="minimal"] .mc{background:#fff;color:#111;border:1px solid #111;border-radius:4px}
+html[data-theme="minimal"] .mc-top{color:#111;text-transform:uppercase;letter-spacing:.8px}
+html[data-theme="minimal"] .mc-res,html[data-theme="minimal"] .mc-hora{background:#fff;color:#111;border:1px solid #111;border-radius:3px}
+html[data-theme="minimal"] .mc.prox{border:2px solid #111}
+html[data-theme="minimal"] .mc.sel{border:2px solid #111;outline:2px solid #111;outline-offset:2px}
+html[data-theme="minimal"] .mc .tl,html[data-theme="minimal"] .tl{background:#fff;color:#111;border:1px solid #111;border-radius:3px}
+html[data-theme="minimal"] .next{border-left-color:#111}
+html[data-theme="minimal"] .L{color:#111}
+html[data-theme="minimal"] .sheet{background:#fff;color:#111;border-top:1px solid #111;border-radius:6px 6px 0 0}
+html[data-theme="minimal"] .toast{background:#111;color:#fff;border-radius:3px}
+html[data-theme="minimal"] .demo-note{background:#f4f4f4;border:1px solid #e2e2e2;border-radius:4px}
+html[data-theme="minimal"] table.st th{color:#111;text-transform:uppercase;letter-spacing:.6px;font-size:11px;border-bottom:1px solid #111}
+html[data-theme="minimal"] tr.me td,html[data-theme="minimal"] tr.hl td{background:#111!important;color:#fff!important}
+html[data-theme="minimal"] tr.riv td{background:#e9e9e9!important;color:#111!important}
+html[data-theme="minimal"] .carr-fijo{background:#fff;border-bottom:1px solid #e2e2e2}
+html[data-theme="minimal"] .opt{border-radius:3px}
+html[data-theme="minimal"] a{color:#111}
 </style>
 </head>
 <body>
@@ -605,7 +664,7 @@ const fin=s=>/\.$/.test(s)?"":".";
 const rivalOf=(m,id)=>m.home===id?{id:m.away,n:m.awayN}:{id:m.home,n:m.homeN};
 
 /* ---------- estado ---------- */
-const state={jugs:store.get("jugadores",[]),evoSinRival:store.get("evo_sin_rival",false),abiertos:{},col:store.get("colores",{}),auto:{},foco:{},orden:store.get("orden","manual"),pila:[],etq:store.get("etiquetas",{}),avEq:store.get("avEq",{}),tema:store.get("tema_noche_v1",false)?store.get("tema","noche"):(store.set("tema_noche_v1",true),store.set("tema","noche"),"noche"),follows:store.get("follows",[]).filter(Boolean),verified:store.get("verified",false),chats:{},iah:{},flow:null,view:"home",team:null};
+const state={jugs:store.get("jugadores",[]),evoSinRival:store.get("evo_sin_rival",false),abiertos:{},col:store.get("colores",{}),auto:{},foco:{},orden:store.get("orden","manual"),pila:[],etq:store.get("etiquetas",{}),avEq:store.get("avEq",{}),tema:store.get("tema_minimal_v1",false)?store.get("tema","minimal"):(store.set("tema_minimal_v1",true),store.set("tema","minimal"),"minimal"),follows:store.get("follows",[]).filter(Boolean),verified:store.get("verified",false),chats:{},iah:{},flow:null,view:"home",team:null};
 const ANDROID=typeof window.AndroidApp!=="undefined";
 // Pasa a Android los equipos seguidos (para los avisos en segundo plano)
 function syncAndroid(){if(!ANDROID||!IDX)return;
@@ -621,7 +680,7 @@ function silenciar(t,on){
 }
 const tagHTML=t=>etiqueta(t)?`<span class="tag">${ic("estrella","f")} ${esc(etiqueta(t))}</span><br>`:"";
 /* Tema */
-const TEMAS={noche:{n:"Noche",barra:"#0E0930"},clasico:{n:"Clásico",barra:"#0F5132"},estadio:{n:"Estadio",barra:"#0A1328"}};
+const TEMAS={minimal:{n:"Minimal",barra:"#FFFFFF",claro:true},noche:{n:"Noche",barra:"#0E0930"},clasico:{n:"Clásico",barra:"#0F5132"},estadio:{n:"Estadio",barra:"#0A1328"}};
 function aplicarTema(){const k=TEMAS[state.tema]?state.tema:"clasico";document.documentElement.dataset.theme=k;if(ANDROID)try{AndroidApp.colorBarras(TEMAS[k].barra)}catch(e){}}
 function follow(id){if(!state.follows.includes(id)){state.follows.push(id);store.set("follows",state.follows);syncAndroid();if(ANDROID&&state.follows.length===1)try{AndroidApp.pedirPermiso()}catch(e){}}}
 function unfollow(id){state.follows=state.follows.filter(x=>x!==id);store.set("follows",state.follows);syncAndroid()}
@@ -2447,6 +2506,7 @@ function openSettings(){
    <div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn" id="expEq" style="flex:1">${ic("compartir","sm")} Exportar</button><button class="btn ghost" id="impEq" style="flex:1">Importar fichero</button></div>
    <div class="section-t">Apariencia</div>
    <div class="themes">
+    <button class="theme ${state.tema==="minimal"?"on":""}" data-tema="minimal"><div class="pv" style="background:#fff;border:1px solid #111"><div style="position:absolute;left:8px;right:8px;top:9px;height:3px;background:#111"></div><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border:1px solid #111;background:#fff"></div></div><b>Minimal</b><div class="small">Blanco y negro</div></button>
     <button class="theme ${state.tema==="noche"?"on":""}" data-tema="noche"><div class="pv" style="background:radial-gradient(circle,rgba(255,255,255,.6) 1px,transparent 1.6px) 0 0/23px 19px,linear-gradient(180deg,#0e0930,#2a1e6e)"><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border-radius:6px;background:#e9e5ff;box-shadow:inset 0 -6px 0 #5b4bd6"></div></div><b>Noche</b><div class="small">Violeta, billetes</div></button>
     <button class="theme ${state.tema==="clasico"?"on":""}" data-tema="clasico"><div class="pv" style="background:repeating-linear-gradient(90deg,#0f5132 0 16px,#14603d 16px 32px)"><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border-radius:6px;background:#f3f1ea"></div></div><b>Clásico</b><div class="small">Verde césped, claro</div></button>
     <button class="theme ${state.tema==="estadio"?"on":""}" data-tema="estadio"><div class="pv" style="background:radial-gradient(60px 30px at 15% 0,rgba(255,255,255,.35),transparent),radial-gradient(60px 30px at 85% 0,rgba(255,255,255,.35),transparent),linear-gradient(165deg,#15275a,#070b16)"><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border-radius:6px;background:linear-gradient(135deg,#b8f53d,#5ee6a8)"></div></div><b>Estadio</b><div class="small">Noche de partido</div></button>

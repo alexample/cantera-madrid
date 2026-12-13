@@ -455,7 +455,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void colorBarras(String hex) {
             runOnUiThread(() -> {
-                try { ((android.view.View) web.getParent()).setBackgroundColor(Color.parseColor(hex)); } catch (Exception ignored) { }
+                try {
+                    int c = Color.parseColor(hex);
+                    ((android.view.View) web.getParent()).setBackgroundColor(c);
+                    // Fondo claro → iconos oscuros en las barras del sistema (y al revés)
+                    boolean claro = (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000 > 160;
+                    androidx.core.view.WindowInsetsControllerCompat w = androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                    w.setAppearanceLightStatusBars(claro);
+                    w.setAppearanceLightNavigationBars(claro);
+                } catch (Exception ignored) { }
             });
         }
         /** Pide permiso de notificaciones (Android 13+). */
