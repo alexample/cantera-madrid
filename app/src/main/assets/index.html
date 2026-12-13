@@ -601,6 +601,14 @@ html[data-theme="minimal"] #sheet a{color:#fff;text-decoration:underline}
 .op-c{padding:0 4px 6px}
 .op-c .msg.b{border:none!important;background:transparent!important;max-width:100%;padding:4px 12px 12px;margin:0}
 .ob.sel{border:2px solid var(--pitch2)!important;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.06)}
+
+.nav-bb{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 16px;pointer-events:none;z-index:5}
+.nbb{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;font-size:11px;font-weight:600;box-shadow:0 0 0 5px var(--bg)!important;animation:nbbin .4s cubic-bezier(.2,.85,.25,1)}
+.nbb svg,.nbb .ico{width:20px;height:20px}
+.nbb:active{transform:scale(.92)}
+#bbInicio{background:var(--pitch2);color:var(--card);border-color:var(--pitch2)}
+@keyframes nbbin{from{transform:scale(.4);opacity:0}}
+.orbmain{padding-bottom:96px}
 /* ===== Tiza: pino profundo, tiza y un solo acento latón. Una familia (DM Sans), jerarquía por tamaño y peso, sin sombras ===== */
 @font-face{font-family:"DM Sans";src:url("fonts/dmsans.ttf") format("truetype");font-weight:100 1000;font-display:swap}
 html[data-theme="tiza"]{--bg:#F3F5F2;--card:#FFFFFF;--ink:#1E3A30;--muted:#6E7D75;--line:#DCE3DE;--pitch:#1E3A30;--pitch2:#1E3A30;--chalk:#EAEFEB;--accent:#B8892B;--win:#1E3A30;--draw:#A3AEA7;--loss:#9A4A3A;--bubble:#EAEFEB;--radius:14px;color-scheme:light}
@@ -2847,11 +2855,14 @@ function renderOrbita(app){
     ${N.entrada?`<form class="inp orb-q" id="oq"><input id="oqi" placeholder="${esc(N.entrada)}" autocomplete="off" enterkeyhint="send"><button aria-label="Preguntar">${icons.send}</button></form>`:""}
     <section class="opanel" id="opanel" hidden></section>
     ${N.pie||""}
+    ${state.orb.length>1?`<div class="nav-bb"><button class="nbb" id="bbAtras" aria-label="Atrás">${icons.back}<span>Atrás</span></button><button class="nbb" id="bbInicio" aria-label="Inicio">${ic("casa")}<span>Inicio</span></button></div>`:""}
     <div class="small orb-pista">${state.orb.length===1?"Toca una burbuja: las de borde doble se abren en su propia órbita.":"Toca la burbuja del centro para ver toda la ficha."}</div>
   </main>`;
   requestAnimationFrame(()=>app.querySelectorAll(".ob:not(.c)").forEach(b=>b.classList.add("in")));
   $("#gear").onclick=openSettings;
   if($("#oback"))$("#oback").onclick=()=>{state.orb.pop();renderOrbita(app)};
+  if($("#bbAtras"))$("#bbAtras").onclick=()=>{VOLVIENDO=true;state.orb.pop();render()};
+  if($("#bbInicio"))$("#bbInicio").onclick=()=>{VOLVIENDO=true;state.orb=[{k:"home"}];render()};
   app.querySelectorAll("[data-miga]").forEach(b=>b.onclick=()=>{state.orb=state.orb.slice(0,+b.dataset.miga+1);renderOrbita(app)});
   const ct=app.querySelector(".ob.c[data-todo]");if(ct)ct.onclick=()=>N.todo();
   if($("#oq"))$("#oq").onsubmit=e=>{e.preventDefault();const v=$("#oqi").value;$("#oqi").value="";$("#oqi").blur();preguntarOrb(v)};
