@@ -4791,16 +4791,16 @@
 "dist_rffm_direccion_km": 0.3,
 "entrada": {
 "barrier": "gate",
-"bicycle": "yes",
-"foot": "no",
+"bicycle": "no",
+"foot": "yes",
 "locked": "yes",
-"motor_vehicle": "yes"
+"motor_vehicle": "no"
 },
-"instalacion": "pitch",
-"dist_instalacion_km": 0.15,
+"instalacion": "Alfredo Di Stefano Complejo deportivo",
+"dist_instalacion_km": 0.22,
 "navegacion": [
-40.231171,
--3.760666
+40.231665,
+-3.760491
 ],
 "tipo": "entrada",
 "corregido": false
@@ -5937,16 +5937,16 @@
 "dist_rffm_direccion_km": 0.3,
 "entrada": {
 "barrier": "gate",
-"bicycle": "yes",
-"foot": "no",
+"bicycle": "no",
+"foot": "yes",
 "locked": "yes",
-"motor_vehicle": "yes"
+"motor_vehicle": "no"
 },
-"instalacion": "pitch",
-"dist_instalacion_km": 0.15,
+"instalacion": "Alfredo Di Stefano Complejo deportivo",
+"dist_instalacion_km": 0.22,
 "navegacion": [
-40.231171,
--3.760666
+40.231665,
+-3.760491
 ],
 "tipo": "entrada",
 "corregido": false
