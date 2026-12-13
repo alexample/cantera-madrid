@@ -21,6 +21,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 header.top{background:var(--pitch);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 16px;
   background-image:repeating-linear-gradient(90deg,transparent 0 38px,rgba(255,255,255,.05) 38px 76px)}
 .top h1{font-family:"Barlow Condensed",sans-serif;font-size:28px;letter-spacing:.5px;margin:0;line-height:1}
+.top h1:not(.tn){text-transform:uppercase}
 .top .sub{opacity:.8;font-size:13px;margin-top:4px}
 .toprow{display:flex;align-items:center;gap:10px}
 .toprow .grow{flex:1;min-width:0}
@@ -555,6 +556,87 @@ html[data-theme="minimal"] .carr-fijo{background:#000;border-bottom:1px solid #2
 html[data-theme="minimal"] .opt{border-radius:3px}
 html[data-theme="minimal"] a{color:#fff}
 html[data-theme="minimal"] #sheet a{color:#fff;text-decoration:underline}
+
+/* ===== Tiza: pino profundo, tiza y un solo acento latón. Una familia (DM Sans), jerarquía por tamaño y peso, sin sombras ===== */
+@font-face{font-family:"DM Sans";src:url("fonts/dmsans.ttf") format("truetype");font-weight:100 1000;font-display:swap}
+html[data-theme="tiza"]{--bg:#F3F5F2;--card:#FFFFFF;--ink:#1E3A30;--muted:#6E7D75;--line:#DCE3DE;--pitch:#1E3A30;--pitch2:#1E3A30;--chalk:#EAEFEB;--accent:#B8892B;--win:#1E3A30;--draw:#A3AEA7;--loss:#9A4A3A;--bubble:#EAEFEB;--radius:14px;color-scheme:light}
+html[data-theme="tiza"],html[data-theme="tiza"] body,html[data-theme="tiza"] button,html[data-theme="tiza"] input{font-family:"DM Sans",Inter,system-ui,sans-serif;font-optical-sizing:auto}
+html[data-theme="tiza"] body{background:#F3F5F2;color:#1E3A30;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+html[data-theme="tiza"] *{box-shadow:none!important;text-shadow:none!important}
+html[data-theme="tiza"] b,html[data-theme="tiza"] strong{font-weight:600}
+html[data-theme="tiza"] .num,html[data-theme="tiza"] .mc-res,html[data-theme="tiza"] .team .side b,html[data-theme="tiza"] table.st td{font-variant-numeric:tabular-nums lining-nums}
+/* cabecera: el campo de noche, con la línea de medio campo en tiza */
+html[data-theme="tiza"] header.top{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='160' viewBox='0 0 220 160'%3E%3Cg fill='none' stroke='%23F3F5F2' stroke-opacity='.16' stroke-width='1.5'%3E%3Ccircle cx='160' cy='80' r='54'/%3E%3Cpath d='M160 0v160'/%3E%3Ccircle cx='160' cy='80' r='2.5' fill='%23F3F5F2' fill-opacity='.3'/%3E%3C/g%3E%3C/svg%3E") right -70px top -30px/220px auto no-repeat,#1E3A30;color:#F3F5F2;border:none;padding-bottom:18px}
+html[data-theme="tiza"] .top h1{font-family:"DM Sans",sans-serif;font-weight:700;font-size:27px;letter-spacing:-.025em;text-transform:none!important;color:#F3F5F2;font-variation-settings:"opsz" 40}
+html[data-theme="tiza"] .top h1.tn{font-size:21px;letter-spacing:-.015em}
+html[data-theme="tiza"] .top .sub{color:#A9BDB2;opacity:1;font-size:13px;letter-spacing:0}
+html[data-theme="tiza"] .iconbtn{background:rgba(243,245,242,.1);color:#F3F5F2;border:1px solid rgba(243,245,242,.22);border-radius:10px}
+html[data-theme="tiza"] .composer .iconbtn{background:transparent;color:#6E7D75;border:1px solid #DCE3DE}
+html[data-theme="tiza"] .section-t{font-family:"DM Sans",sans-serif;text-transform:none;letter-spacing:-.005em;color:#1E3A30;font-size:17px;font-weight:650;margin:26px 2px 10px}
+/* acciones principales: dos filas sobrias, la primera en pino */
+html[data-theme="tiza"] .maincta{background:#1E3A30;color:#F3F5F2;border:1px solid #1E3A30;border-radius:14px;padding:14px 16px;gap:14px}
+html[data-theme="tiza"] .maincta+.maincta{background:#FFFFFF;color:#1E3A30;border-color:#DCE3DE;margin-top:8px}
+html[data-theme="tiza"] .maincta b{font-weight:650;font-size:15.5px;letter-spacing:-.01em;text-transform:none}
+html[data-theme="tiza"] .maincta span{color:#A9BDB2;font-size:13px}
+html[data-theme="tiza"] .maincta+.maincta span{color:#6E7D75}
+html[data-theme="tiza"] .maincta .ic{background:rgba(243,245,242,.12)!important;color:#F3F5F2!important;border-radius:10px;width:40px;height:40px}
+html[data-theme="tiza"] .maincta+.maincta .ic{background:#EAEFEB!important;color:#1E3A30!important}
+/* equipos: tarjeta blanca, filete de color del equipo, números tabulares */
+html[data-theme="tiza"] .team{background:#FFFFFF;border:1px solid #DCE3DE;border-radius:14px;margin-bottom:8px;padding:12px 12px 12px 14px}
+html[data-theme="tiza"] .team[style*="--eq"]{border-left:1px solid #DCE3DE!important;background:linear-gradient(90deg,var(--eq) 0 3px,#fff 3px)}
+html[data-theme="tiza"] .team .nm{color:#1E3A30;font-weight:650;letter-spacing:-.01em}
+html[data-theme="tiza"] .team .meta,html[data-theme="tiza"] .team .side{color:#6E7D75}
+html[data-theme="tiza"] .team .side b{font-family:"DM Sans",sans-serif;font-weight:700;font-size:22px;letter-spacing:-.03em;color:#1E3A30}
+html[data-theme="tiza"] .crest{border:1px solid #DCE3DE}
+html[data-theme="tiza"] .crest.ci{background:#fff!important}
+html[data-theme="tiza"] .bellbtn{background:transparent;color:#6E7D75;border:none}
+html[data-theme="tiza"] .drag{color:#A3AEA7}
+html[data-theme="tiza"] .addbtn{background:transparent;border:1px dashed #A3AEA7;color:#1E3A30;border-radius:14px;font-weight:600;text-transform:none;letter-spacing:0}
+html[data-theme="tiza"] .chip,html[data-theme="tiza"] .orden .chip,html[data-theme="tiza"] .chips .chip{background:#FFFFFF;color:#1E3A30;border:1px solid #DCE3DE;border-radius:9px;font-weight:550;text-transform:none;letter-spacing:0}
+html[data-theme="tiza"] .orden .chip.on,html[data-theme="tiza"] .chip.on{background:#1E3A30;color:#F3F5F2;border-color:#1E3A30}
+/* el latón solo para lo que importa ahora: etiquetas, próximo partido, en juego */
+html[data-theme="tiza"] .tag{background:#B8892B;color:#fff;border-radius:6px;text-transform:none;letter-spacing:0;font-weight:600}
+html[data-theme="tiza"] .badge{border-radius:6px;font-weight:600;letter-spacing:0}
+html[data-theme="tiza"] .divrow{background:#FFFFFF;border:1px solid #DCE3DE;border-radius:14px}
+html[data-theme="tiza"] .divrow-i{background:#EAEFEB;color:#1E3A30;border-radius:10px}
+html[data-theme="tiza"] .demo-note{background:transparent;border:none;border-top:1px solid #DCE3DE;border-radius:0;color:#6E7D75;padding-left:2px;padding-right:2px}
+/* chat y fichas */
+html[data-theme="tiza"] main#scroll{background:#F3F5F2;color:#1E3A30}
+html[data-theme="tiza"] .msg{border-radius:14px}
+html[data-theme="tiza"] .msg.u{background:#1E3A30;color:#F3F5F2;border:none;border-bottom-right-radius:5px}
+html[data-theme="tiza"] .msg.b{background:#FFFFFF;border:1px solid #DCE3DE;color:#1E3A30;border-bottom-left-radius:5px}
+html[data-theme="tiza"] .blq{background:#FFFFFF;border:1px solid #DCE3DE;border-radius:12px;margin-top:8px;overflow:hidden}
+html[data-theme="tiza"] .blq>summary b{text-transform:none;letter-spacing:-.005em;font-size:15px;font-weight:650}
+html[data-theme="tiza"] .blq[open]>summary{background:#FFFFFF;color:#1E3A30;border-bottom:1px solid #DCE3DE}
+html[data-theme="tiza"] .blq[open]>summary .small,html[data-theme="tiza"] .blq[open]>summary .blq-f{color:#6E7D75}
+html[data-theme="tiza"] .blq-i{background:#EAEFEB;color:#1E3A30;border:none;border-radius:9px}
+html[data-theme="tiza"] .blq[open]>summary .blq-i{background:#1E3A30;color:#F3F5F2}
+html[data-theme="tiza"] .blq-c{background:#FFFFFF}
+html[data-theme="tiza"] .composer{background:#F3F5F2;border-top:1px solid #DCE3DE}
+html[data-theme="tiza"] form.inp input{background:#FFFFFF;border:1px solid #DCE3DE;color:#1E3A30;border-radius:12px}
+html[data-theme="tiza"] form.inp input:focus{border-color:#1E3A30;outline:none}
+html[data-theme="tiza"] form.inp button{background:#1E3A30;color:#F3F5F2;border-radius:12px}
+html[data-theme="tiza"] .btn{background:#1E3A30;color:#F3F5F2;border:1px solid #1E3A30;border-radius:10px;font-weight:600;text-transform:none;letter-spacing:0}
+html[data-theme="tiza"] .btn.ghost{background:#FFFFFF;color:#1E3A30;border-color:#DCE3DE}
+html[data-theme="tiza"] .sw{background:#DCE3DE}html[data-theme="tiza"] .sw.on{background:#1E3A30}
+html[data-theme="tiza"] .carr-fijo{background:#F3F5F2;border-bottom:1px solid #DCE3DE}
+html[data-theme="tiza"] .mc{background:#FFFFFF;color:#1E3A30;border:1px solid #DCE3DE;border-radius:14px}
+html[data-theme="tiza"] .mc-top{color:#6E7D75;text-transform:none;letter-spacing:0;font-weight:550}
+html[data-theme="tiza"] .mc-res{background:#1E3A30;color:#F3F5F2;border:none;border-radius:10px;font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:-.02em}
+html[data-theme="tiza"] .mc-hora{background:#EAEFEB;color:#1E3A30;border:none;border-radius:10px}
+html[data-theme="tiza"] .mc.prox{border:1.5px solid #B8892B}
+html[data-theme="tiza"] .mc.sel{border:1.5px solid #1E3A30}
+html[data-theme="tiza"] .mc .tl,html[data-theme="tiza"] .tl{background:#FFFFFF;color:#1E3A30;border:1px solid #DCE3DE;border-radius:10px}
+html[data-theme="tiza"] .next{border-left-color:#B8892B}
+html[data-theme="tiza"] .D{color:#1E3A30}
+html[data-theme="tiza"] .sheet{background:#FFFFFF;color:#1E3A30;border-radius:18px 18px 0 0}
+html[data-theme="tiza"] .toast{background:#1E3A30;color:#F3F5F2;border-radius:10px}
+html[data-theme="tiza"] table.st th{color:#6E7D75;font-weight:550;text-transform:none;letter-spacing:0;border-bottom:1px solid #DCE3DE}
+html[data-theme="tiza"] table.st td{border-bottom:1px solid #EEF2EF}
+html[data-theme="tiza"] tr.me td,html[data-theme="tiza"] tr.hl td{background:#1E3A30!important;color:#F3F5F2!important}
+html[data-theme="tiza"] tr.riv td{background:#F4ECDC!important;color:#1E3A30!important}
+html[data-theme="tiza"] a{color:#1E3A30;text-decoration-color:#B8892B;text-underline-offset:3px}
+html[data-theme="tiza"] :focus-visible{outline:2px solid #B8892B;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -667,7 +749,7 @@ const fin=s=>/\.$/.test(s)?"":".";
 const rivalOf=(m,id)=>m.home===id?{id:m.away,n:m.awayN}:{id:m.home,n:m.homeN};
 
 /* ---------- estado ---------- */
-const state={jugs:store.get("jugadores",[]),evoSinRival:store.get("evo_sin_rival",false),abiertos:{},col:store.get("colores",{}),auto:{},foco:{},orden:store.get("orden","manual"),pila:[],etq:store.get("etiquetas",{}),avEq:store.get("avEq",{}),tema:store.get("tema_minimal_v1",false)?store.get("tema","minimal"):(store.set("tema_minimal_v1",true),store.set("tema","minimal"),"minimal"),follows:store.get("follows",[]).filter(Boolean),verified:store.get("verified",false),chats:{},iah:{},flow:null,view:"home",team:null};
+const state={jugs:store.get("jugadores",[]),evoSinRival:store.get("evo_sin_rival",false),abiertos:{},col:store.get("colores",{}),auto:{},foco:{},orden:store.get("orden","manual"),pila:[],etq:store.get("etiquetas",{}),avEq:store.get("avEq",{}),tema:store.get("tema_tiza_v1",false)?store.get("tema","tiza"):(store.set("tema_tiza_v1",true),store.set("tema","tiza"),"tiza"),follows:store.get("follows",[]).filter(Boolean),verified:store.get("verified",false),chats:{},iah:{},flow:null,view:"home",team:null};
 const ANDROID=typeof window.AndroidApp!=="undefined";
 // Pasa a Android los equipos seguidos (para los avisos en segundo plano)
 function syncAndroid(){if(!ANDROID||!IDX)return;
@@ -683,7 +765,7 @@ function silenciar(t,on){
 }
 const tagHTML=t=>etiqueta(t)?`<span class="tag">${ic("estrella","f")} ${esc(etiqueta(t))}</span><br>`:"";
 /* Tema */
-const TEMAS={minimal:{n:"Minimal",barra:"#000000"},noche:{n:"Noche",barra:"#0E0930"},clasico:{n:"Clásico",barra:"#0F5132"},estadio:{n:"Estadio",barra:"#0A1328"}};
+const TEMAS={tiza:{n:"Tiza",barra:"#1E3A30"},minimal:{n:"Minimal",barra:"#000000"},noche:{n:"Noche",barra:"#0E0930"},clasico:{n:"Clásico",barra:"#0F5132"},estadio:{n:"Estadio",barra:"#0A1328"}};
 function aplicarTema(){const k=TEMAS[state.tema]?state.tema:"clasico";document.documentElement.dataset.theme=k;if(ANDROID)try{AndroidApp.colorBarras(TEMAS[k].barra)}catch(e){}}
 function follow(id){if(!state.follows.includes(id)){state.follows.push(id);store.set("follows",state.follows);syncAndroid();if(ANDROID&&state.follows.length===1)try{AndroidApp.pedirPermiso()}catch(e){}}}
 function unfollow(id){state.follows=state.follows.filter(x=>x!==id);store.set("follows",state.follows);syncAndroid()}
@@ -2185,7 +2267,7 @@ function render(){const app=$("#app");app.onclick=null;
   if(state.view==="jug")return renderJug(app,state.jug);
 }
 function renderLoading(app,err){
-  app.innerHTML=`<header class="top"><h1>CANTERA MADRID</h1><div class="sub">Fútbol base · Comunidad de Madrid</div></header>
+  app.innerHTML=`<header class="top"><h1>Cantera Madrid</h1><div class="sub">Fútbol base · Comunidad de Madrid</div></header>
   <main><div class="empty" style="padding-top:60px">${err?`No he podido descargar los datos.<br><span class="small">${esc(err)}</span><br><br><button class="btn" id="retry">Reintentar</button>`:`<span class="typing"><i></i><i></i><i></i></span><br><br>Cargando equipos de la RFFM…`}</div></main>`;
   if(err)$("#retry").onclick=()=>{renderLoading(app);boot()};
 }
@@ -2207,7 +2289,10 @@ const COLORES=["#2a78d6","#eb6834","#1baf7a","#eda100","#e87ba4","#0ca30c","#7b6
 function colorEquipo(t){if(!t||!state.follows.includes(t.id))return null;
   if(!state.col[t.id]){const usados=new Set(state.follows.filter(id=>id!==t.id).map(id=>state.col[id]).filter(Boolean));
     state.col[t.id]=COLORES.find(c=>!usados.has(c))||COLORES[state.follows.indexOf(t.id)%COLORES.length];store.set("colores",state.col)}
-  return state.col[t.id]}
+  return tonoEq(state.col[t.id])}
+// En el tema Tiza los colores de equipo se apagan para convivir con la paleta (se guarda el color original)
+const TONOS_TIZA={"#2a78d6":"#3F6E8F","#eb6834":"#B5683F","#1baf7a":"#3E8A6C","#eda100":"#B8892B","#e87ba4":"#B07A8E","#0ca30c":"#5E7F3A","#7b6cf0":"#6E6A9E","#e34948":"#A2493F"};
+const tonoEq=c=>state.tema==="tiza"&&c&&TONOS_TIZA[c.toLowerCase()]||c;
 /* ---------- ordenar «Mis equipos» ---------- */
 const ORDENES=[["manual","Mi orden"],["division","División"],["categoria","Categoría"],["proximo","Próximo partido"],["posicion","Posición"],["club","Club"],["etiqueta","Etiqueta"]];
 // Nivel de la competición (menor = más alto)
@@ -2281,7 +2366,7 @@ function renderHome(app){
   state.pila=[];
   const followed=state.follows.map(id=>TEAM.get(id)).filter(Boolean);
   const act=IDX.act?new Date(IDX.act):null;
-  app.innerHTML=`<header class="top"><div class="toprow"><div class="grow"><h1>CANTERA MADRID</h1><div class="sub">Fútbol base · temporada ${esc(IDX.temporada||"")}</div></div>
+  app.innerHTML=`<header class="top"><div class="toprow"><div class="grow"><h1>Cantera Madrid</h1><div class="sub">Fútbol base · temporada ${esc(IDX.temporada||"")}</div></div>
     <button class="iconbtn" id="gear" aria-label="Ajustes">${icons.gear}</button></div></header>
   <main>
     <button class="maincta" id="openMain"><div class="ic">${icons.chat}</div><div><b>Chat principal</b><span>Busca equipos, jugadores y clasificaciones</span></div></button>
@@ -2454,7 +2539,7 @@ function openTeamSettings(t){
    <input class="search" id="etq" maxlength="24" placeholder="Ej.: Adrián, Mi hijo, Sobrino…" value="${esc(etiqueta(t))}">
    <div class="chips" style="padding:0 0 6px">${["Mi hijo","Mi hija","Sobrino","Nieto","Mi equipo"].map(x=>`<button class="chip" data-etq="${x}">${x}</button>`).join("")}</div>
    <span class="lbl">Color del equipo</span>
-   <div class="colsel">${COLORES.map(c=>`<button class="colbt${colorEquipo(t)===c?" on":""}" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}</div>
+   <div class="colsel">${COLORES.map(c=>`<button class="colbt${(colorEquipo(t),state.col[t.id])===c?" on":""}" data-col="${c}" style="background:${tonoEq(c)}" aria-label="Color ${c}"></button>`).join("")}</div>
    <div style="margin:4px 0 2px">${linkRFFM(urlEquipoRFFM(t),"Ficha oficial y plantilla en la RFFM")}</div>
    <div class="section-t">Avisos de este equipo</div>
    <div class="tog"><div class="grow"><b>Recibir avisos de este equipo</b><div class="small">Desactívalo para seguirlo sin notificaciones.</div></div><button class="sw ${silenciado(t)?"":"on"}" id="activos" aria-label="Recibir avisos"></button></div>
@@ -2509,6 +2594,7 @@ function openSettings(){
    <div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn" id="expEq" style="flex:1">${ic("compartir","sm")} Exportar</button><button class="btn ghost" id="impEq" style="flex:1">Importar fichero</button></div>
    <div class="section-t">Apariencia</div>
    <div class="themes">
+    <button class="theme ${state.tema==="tiza"?"on":""}" data-tema="tiza"><div class="pv" style="background:#F3F5F2"><div style="position:absolute;left:0;right:0;top:0;height:26px;background:#1E3A30"></div><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border:1px solid #DCE3DE;border-radius:5px;background:#fff;box-shadow:inset 3px 0 0 #B8892B"></div></div><b>Tiza</b><div class="small">Pino, tiza y latón</div></button>
     <button class="theme ${state.tema==="minimal"?"on":""}" data-tema="minimal"><div class="pv" style="background:#000;border:1px solid #000"><div style="position:absolute;left:8px;right:8px;top:9px;height:3px;background:#fff"></div><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border:1px solid #fff;background:#000"></div></div><b>Minimal</b><div class="small">Negro y blanco</div></button>
     <button class="theme ${state.tema==="noche"?"on":""}" data-tema="noche"><div class="pv" style="background:radial-gradient(circle,rgba(255,255,255,.6) 1px,transparent 1.6px) 0 0/23px 19px,linear-gradient(180deg,#0e0930,#2a1e6e)"><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border-radius:6px;background:#e9e5ff;box-shadow:inset 0 -6px 0 #5b4bd6"></div></div><b>Noche</b><div class="small">Violeta, billetes</div></button>
     <button class="theme ${state.tema==="clasico"?"on":""}" data-tema="clasico"><div class="pv" style="background:repeating-linear-gradient(90deg,#0f5132 0 16px,#14603d 16px 32px)"><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border-radius:6px;background:#f3f1ea"></div></div><b>Clásico</b><div class="small">Verde césped, claro</div></button>
