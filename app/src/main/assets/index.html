@@ -563,7 +563,11 @@ html[data-theme="minimal"] #sheet a{color:#fff;text-decoration:underline}
 .orb{position:relative;margin:4px auto 6px}
 .ob{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.35);opacity:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px;text-align:center;font:inherit;font-size:12px;line-height:1.15;cursor:pointer;transition:transform .5s cubic-bezier(.2,.85,.25,1) var(--d,0ms),opacity .3s var(--d,0ms),border-color .2s;-webkit-tap-highlight-color:transparent}
 .ob.in{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1);opacity:1}
-.ob:active{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.94)}
+.ob.in:active{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.16);z-index:3;transition-duration:.15s;transition-delay:0s}
+.ob.fuera{opacity:0!important;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3)!important;pointer-events:none}
+.girando .ob{transition:none!important}
+.orb{touch-action:none;overflow:visible;user-select:none;-webkit-user-select:none}
+.ob.crece{z-index:4;transition:transform .26s cubic-bezier(.4,0,.2,1)!important;transform:translate(-50%,-50%) scale(var(--k))!important}
 .ob.c{opacity:1;transform:translate(-50%,-50%);background:var(--pitch2);color:var(--card);border:none;animation:obc .45s cubic-bezier(.2,.85,.25,1);padding:10px;font-size:13px;box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--line)!important}
 .ob.c[style*="--eq"]{box-shadow:0 0 0 5px var(--bg),0 0 0 8px var(--eq)!important}
 @keyframes obc{from{transform:translate(-50%,-50%) scale(.7);opacity:.2}}
@@ -574,6 +578,7 @@ html[data-theme="minimal"] #sheet a{color:#fff;text-decoration:underline}
 .ob-ic .ico{width:20px;height:20px;color:var(--muted)}
 .ob.c .ob-ic .ico{color:inherit;opacity:.85}
 .ob-img .crest{margin:0 auto 2px}
+.ob.peq .ob-img .crest{width:24px!important;height:24px!important}.ob.peq{font-size:11.5px;gap:0}.ob.peq .ob-v{font-size:12.5px}
 .ob-t{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ob-v{font-weight:700;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ob-v.o-W{color:var(--win)}.ob-v.o-L{color:var(--loss)}.ob-v.o-D{color:var(--muted)}
@@ -2742,6 +2747,7 @@ function jugadorPanel(nodo){const eq=TEAM.get(nodo.tid);if(!eq)return Promise.re
     return p?fichaJugadorHTML(eq,p,lista.length):`<b>${esc(completo(nodo.n||""))}</b><div class="small">Todavía no tengo actas suyas en este móvil.</div>`});
 }
 
+const ORB_GIRO={};
 /* ---------- Órbita: navegación en burbujas ----------
    Inicio → equipo → partido. Cada burbuja con más dentro pasa al centro; las demás abren su detalle. */
 state.orb=[{k:"home"}];state.vistaLista=store.get("vista_lista",false);
@@ -2839,7 +2845,7 @@ function renderOrbita(app){
   if(n.k==="div"&&!GD[n.gid]){app.innerHTML=`<div class="empty"><span class="typing"><i></i><i></i><i></i></span></div>`;loadGroup(n.gid).then(()=>{if(state.view==="home")renderOrbita(app)}).catch(()=>{});return}
   const N=nodoOrb(n);
   const migas=state.orb.map((x,i)=>i<state.orb.length-1?`<button class="miga" data-miga="${i}">${esc(tituloNodo(x))}</button><span class="miga-s">›</span>`:`<span class="miga on">${esc(tituloNodo(x))}</span>`).join("");
-  const W=Math.min(window.innerWidth-24,420),hs=N.h.length,bs=hs<=6?88:hs<=8?80:72,cs=Math.round(W*.36),R=W/2-bs/2-4;
+  const W=Math.min(window.innerWidth-24,420),hs=N.h.length,bs=hs<=6?88:hs<=9?80:78,cs=Math.round(W*(hs>9?.32:.36)),R=W/2-bs/2-4;
   const ib=x=>x.img?`<span class="ob-img">${x.img}</span>`:x.i?`<span class="ob-ic">${ic(x.i)}</span>`:"";
   const prox=followed.map(t=>({t,m:nextMatch(t)})).filter(x=>x.m&&x.m.date).sort((a,b)=>a.m.date-b.m.date).slice(0,4);
   app.innerHTML=`<header class="top"><div class="toprow">${state.orb.length>1?`<button class="iconbtn" id="oback" aria-label="Volver">${icons.back}</button>`:""}<div class="grow"><h1${state.orb.length>1?' class="tn"':""}>${state.orb.length>1?esc(tituloNodo(n)):"Cantera Madrid"}</h1>${state.orb.length>1?"":`<div class="sub">Fútbol base · temporada ${esc(IDX.temporada||"")}</div>`}</div>
@@ -2847,8 +2853,8 @@ function renderOrbita(app){
   <main class="orbmain">
     <div class="orb" id="orb" style="width:${W}px;height:${W}px">
       <div class="ob c" style="width:${cs}px;height:${cs}px;${N.c.col?`--eq:${N.c.col}`:""}" ${N.todo?'data-todo="1" role="button" tabindex="0"':""}>${ib(N.c)}<b>${esc(N.c.t)}</b>${N.c.big?`<span class="ob-big">${esc(N.c.big)}</span>`:""}${N.c.s?`<span class="ob-s">${esc(N.c.s)}</span>`:""}${N.todo?`<span class="ob-todo">ver todo</span>`:""}</div>
-      ${N.h.map((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/hs,dx=Math.round(Math.cos(a)*R),dy=Math.round(Math.sin(a)*R);
-        return `<button class="ob${x.ir?" nodo":""}${x.hot?" hot":""}" data-ob="${i}" style="width:${bs}px;height:${bs}px;--dx:${dx}px;--dy:${dy}px;--d:${i*35}ms;${x.col?`--eq:${x.col}`:""}">${ib(x)}<span class="ob-t">${esc(x.t)}</span>${x.v?`<span class="ob-v${x.o?" o-"+x.o:""}">${esc(x.v)}</span>`:""}</button>`}).join("")}
+      ${N.h.map((x,i)=>{const dx=0,dy=0;
+        return `<button class="ob${bs<=80?" peq":""}${x.ir?" nodo":""}${x.hot?" hot":""}" data-ob="${i}" style="width:${bs}px;height:${bs}px;--dx:${dx}px;--dy:${dy}px;--d:${i*35}ms;${x.col?`--eq:${x.col}`:""}">${ib(x)}<span class="ob-t">${esc(x.t)}</span>${x.v?`<span class="ob-v${x.o?" o-"+x.o:""}">${esc(x.v)}</span>`:""}</button>`}).join("")}
     </div>
     ${state.orb.length===1&&prox.length?`<div class="section-t">Próximos partidos</div><div class="orb-prox">${prox.map(({t,m})=>`<button class="divrow" data-pm="${t.id}|${esc(firma(m))}"><span class="divrow-i">${crest(t,28)}</span><span class="grow"><b>${esc(cortoEq(t))} · ${esc(diaCorto(m))}${m.time?" "+esc(m.time):""}</b><span class="small">${m.home===t.id?"En casa":"Fuera"} contra ${esc(rivalOf(m,t.id).n)}</span></span><span class="divrow-f">›</span></button>`).join("")}</div>`:""}
     ${state.orb.length===1&&!followed.length?`<div class="small" style="text-align:center;margin:8px 16px">Toca «Seguir equipo» para añadir el primero.</div>`:""}
@@ -2856,9 +2862,29 @@ function renderOrbita(app){
     <section class="opanel" id="opanel" hidden></section>
     ${N.pie||""}
     ${state.orb.length>1?`<div class="nav-bb"><button class="nbb" id="bbAtras" aria-label="Atrás">${icons.back}<span>Atrás</span></button><button class="nbb" id="bbInicio" aria-label="Inicio">${ic("casa")}<span>Inicio</span></button></div>`:""}
-    <div class="small orb-pista">${state.orb.length===1?"Toca una burbuja: las de borde doble se abren en su propia órbita.":"Toca la burbuja del centro para ver toda la ficha."}</div>
+    <div class="small orb-pista">${N.h.length*((N.h.length<=6?88:N.h.length<=9?80:78)+10)/(Math.min(window.innerWidth-24,420)/2-(N.h.length<=6?88:N.h.length<=9?80:78)/2-4)>2*Math.PI?"Gira la rueda con el dedo para ver el resto · ":""}${state.orb.length===1?"Toca una burbuja: las de borde doble se abren en su propia órbita.":"Toca la burbuja del centro para ver toda la ficha."}</div>
   </main>`;
-  requestAnimationFrame(()=>app.querySelectorAll(".ob:not(.c)").forEach(b=>b.classList.add("in")));
+  // Rueda: si no caben todas, se colocan en fila sobre el círculo con un hueco abajo y se gira arrastrando
+  const bolas=[...app.querySelectorAll(".ob:not(.c)")],slot=(bs+10)/R,cabe=hs*slot<=2*Math.PI;
+  const paso=cabe?2*Math.PI/Math.max(hs,1):slot,ini=cabe?0:-Math.PI+slot;
+  const offMin=cabe?-1e9:(Math.PI-slot)-(hs-1)*slot,offMax=cabe?1e9:ini;
+  const clave="orbgiro:"+JSON.stringify(n);let off=Math.min(offMax,Math.max(offMin,ORB_GIRO[clave]??ini));
+  const colocar=()=>{bolas.forEach((b,i)=>{let th=off+i*paso;let fuera=false;
+      if(!cabe){if(th<-Math.PI+slot*.45){th=-Math.PI+slot*.45;fuera=true}else if(th>Math.PI-slot*.45){th=Math.PI-slot*.45;fuera=true}}
+      b.style.setProperty("--dx",Math.round(Math.sin(th)*R)+"px");b.style.setProperty("--dy",Math.round(-Math.cos(th)*R)+"px");b.classList.toggle("fuera",fuera)});ORB_GIRO[clave]=off};
+  colocar();requestAnimationFrame(()=>bolas.forEach(b=>b.classList.add("in")));
+  const orbEl=$("#orb");let arr=null,movido=false;
+  const ang=e=>{const r=orbEl.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))};
+  orbEl.onpointerdown=e=>{arr={a:ang(e),x:e.clientX,y:e.clientY,o:off,t:Date.now(),v:0,la:ang(e)};movido=false};
+  orbEl.onpointermove=e=>{if(!arr)return;if(!movido&&Math.hypot(e.clientX-arr.x,e.clientY-arr.y)<8)return;
+    if(!movido){movido=true;orbEl.classList.add("girando");try{orbEl.setPointerCapture(e.pointerId)}catch(_){}}
+    let d=ang(e)-arr.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;
+    const now=Date.now(),a2=ang(e);let dv=a2-arr.la;if(dv>Math.PI)dv-=2*Math.PI;if(dv<-Math.PI)dv+=2*Math.PI;arr.v=dv/Math.max(1,now-arr.t);arr.t=now;arr.la=a2;
+    off=Math.min(offMax,Math.max(offMin,arr.o+d));colocar()};
+  const soltar=()=>{if(!arr)return;const v=arr.v;arr=null;orbEl.classList.remove("girando");
+    if(movido&&Math.abs(v)>.0015){let vel=v*16;const inercia=()=>{vel*=.93;off=Math.min(offMax,Math.max(offMin,off+vel));colocar();if(Math.abs(vel)>.002&&document.body.contains(orbEl))requestAnimationFrame(inercia)};orbEl.classList.add("girando");requestAnimationFrame(inercia);setTimeout(()=>orbEl.classList.remove("girando"),900)}};
+  orbEl.onpointerup=soltar;orbEl.onpointercancel=soltar;
+  orbEl.addEventListener("click",e=>{if(movido){e.stopPropagation();e.preventDefault();movido=false}},true);
   $("#gear").onclick=openSettings;
   if($("#oback"))$("#oback").onclick=()=>{state.orb.pop();renderOrbita(app)};
   if($("#bbAtras"))$("#bbAtras").onclick=()=>{VOLVIENDO=true;state.orb.pop();render()};
@@ -2871,7 +2897,8 @@ function renderOrbita(app){
   if(N.auto)N.auto();
   app.querySelectorAll("[data-ob]").forEach(b=>b.onclick=()=>{const x=N.h[+b.dataset.ob];
     if(x.ir){const tid=x.ir.id||x.ir.tid,t=tid&&TEAM.get(tid);
-      const ir=()=>{state.orb.push(x.ir);renderOrbita(app)};
+      // la burbuja crece hasta el centro antes de abrir su órbita
+      const ir=()=>{b.classList.add("crece");b.style.setProperty("--k",(cs/bs).toFixed(2));setTimeout(()=>{state.orb.push(x.ir);renderOrbita(app)},260)};
       if(t&&!GD[t.grupos[0]]){b.classList.add("cargando");loadGroup(t.grupos[0]).then(ir).catch(()=>{b.classList.remove("cargando");toast("No se han podido cargar los datos")})}else ir()}
     else if(x.fn){app.querySelectorAll(".ob.sel").forEach(o=>o.classList.remove("sel"));b.classList.add("sel");x.fn()}});
   app.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const[tid,fp]=b.dataset.pm.split("|");const top=state.orb[state.orb.length-1];
