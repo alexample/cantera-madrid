@@ -1711,6 +1711,21 @@ function leerActa(m){
       else{NOACTA[m.acta]=Date.now();store.set("noacta",NOACTA)}res(d)};
     try{AndroidApp.acta(String(m.acta),q,cb)}catch(e){clearTimeout(to);res(null)}});
 }
+// Acta de un partido para mostrarla: la del móvil, la compartida en el servidor o, si no, la federación.
+// Al pedirla el usuario se reintenta aunque haya fallado antes (solo se espera 2 minutos entre intentos).
+async function actaPartido(m){
+  if(ACTAS[m.acta])return ACTAS[m.acta].game;
+  // Acta compartida (solo códigos): los nombres salen de la plantilla del equipo, que lee el móvil
+  const conNombres=async()=>{const x=ANON[m.acta];if(ANDROID&&x)for(const[lado,tid]of[["l",m.home],["v",m.away]])
+      if((x[lado].jug||[]).some(j=>!(NOMBRES[tid]||{})[j[0]])&&(!PLANT[tid]||Date.now()-PLANT[tid]>30*864e5)){try{await leerPlantilla(tid)}catch(e){}}
+    return juegoDe(m)};
+  if(ANON[m.acta])return conNombres();
+  const srv=await actasDelServidor(m.gid);if(srv[m.acta]){ANON[m.acta]=srv[m.acta];guardarAnon();const g=await conNombres();if(g)return g}
+  if(NOACTA[m.acta]&&Date.now()-NOACTA[m.acta]>2*60e3){delete NOACTA[m.acta];store.set("noacta",NOACTA)}
+  const a=ANDROID?await leerActa(m):null;return a?a.game:null;
+}
+function sinActaHTML(m){const dias=m.date?Math.floor((TODAY-m.date)/864e5):null;
+  return `${dias!=null&&dias<=3?"La federación todavía no ha publicado el acta de este partido (suele tardar entre uno y tres días). Vuelve a mirarlo más tarde.":"No he podido leer el acta ahora mismo. Vuelve a intentarlo en un par de minutos."}<div style="margin-top:6px">${linkRFFM(urlActaRFFM(m),"Ver en la web de la federación")}</div>`}
 const siNo=v=>v===true||v===1||v==="1"||v==="S"||v==="s"||v==="true";
 // «APELLIDO1 APELLIDO2, NOMBRE» -> «Nombre Apellido1»
 function corto(n){const m=String(n||"").match(/^(.*?),\s*(.+)$/);const nom=m?m[2]:"",ap=m?m[1]:String(n||"");const w=s=>s.toLowerCase().replace(/(^|\s)\p{L}/gu,c=>c.toUpperCase());return (nom?w(nom.split(" ")[0])+" ":"")+w(ap.split(" ")[0])}
@@ -2733,7 +2748,7 @@ function clicPanel(e){
   const a=e.target.closest("[data-ask]");if(a){preguntarOrb(a.dataset.ask);return}
   const jg=e.target.closest("[data-jug]");if(jg){const[eid,k]=jg.dataset.jug.split("|");const nombre=((jg.querySelector(".tl-row")||jg).textContent||"").replace("›","").replace(/^\s*\d+\s+/,"").replace(/\s+/g," ").trim();irNodo({k:"jugador",tid:eid,key:k,n:nombre});return}
   const fp=!e.target.closest("a,[data-ver]")&&e.target.closest("[data-fp]");if(fp&&t){irNodo({k:"match",tid:t.id,fp:fp.dataset.fp});return}
-  const cr=e.target.closest("[data-crono]");if(cr){const m=buscarPartido(cr.dataset.crono);if(m)mostrarPanel(ic("reloj")+" Goles y cambios",()=>leerActa(m).then(x=>x?cronoHTML(m,x.game):`No he podido leer el acta ahora mismo.<div>${linkRFFM(urlActaRFFM(m),"Acta en la RFFM")}</div>`),{cargando:"Leyendo el acta…"});return}
+  const cr=e.target.closest("[data-crono]");if(cr){const m=buscarPartido(cr.dataset.crono);if(m)mostrarPanel(ic("reloj")+" Goles y cambios",()=>actaPartido(m).then(g=>g?cronoHTML(m,g):sinActaHTML(m)),{cargando:"Leyendo el acta…"});return}
   const pb=e.target.closest("[data-previa]");if(pb){const datos=pb.parentElement.querySelector(".pv-datos").value;mostrarPanel(ic("ia")+" Previa de la IA",()=>previaIA(datos).then(txt=>`<div>${fmtIA(txt)}</div><div class="small" style="opacity:.7;margin-top:6px">Texto de la IA a partir de los números de los dos equipos.</div>`),{cargando:"Preparando la previa…"});return}
   const pn=e.target.closest("[data-pron]");if(pn){const eq=TEAM.get(pn.dataset.pron);mostrarPanel(ic("ia")+" Pronóstico explicado",()=>previaIA(pronosticoTexto(eq),"pronostico").then(fmtIA),{cargando:"Preparando la explicación…"});return}
   const dv=e.target.closest("[data-div]");if(dv){irNodo({k:"div",gid:dv.dataset.div});return}
@@ -2816,7 +2831,7 @@ function nodoOrb(n){
     if(m.played){
       const fichaM=()=>fichaPartidoMsgs(t,m).map(x=>x.h).join("");
       H.push({t:"Ficha",i:"hoja",fn:()=>mostrarPanel(`J${m.j} · ${esc(m.homeN)} ${m.hg}–${m.ag} ${esc(m.awayN)}`,fichaM)});
-      if(m.acta&&ANDROID)H.push({t:"Goles y cambios",i:"reloj",fn:()=>mostrarPanel(ic("reloj")+" Goles y cambios",()=>leerActa(m).then(x=>x?cronoHTML(m,x.game):`No he podido leer el acta ahora mismo.<div>${linkRFFM(urlActaRFFM(m),"Acta en la RFFM")}</div>`),{cargando:"Leyendo el acta…"})});
+      if(m.acta)H.push({t:"Goles y cambios",i:"reloj",fn:()=>mostrarPanel(ic("reloj")+" Goles y cambios",()=>actaPartido(m).then(g=>g?cronoHTML(m,g):sinActaHTML(m)),{cargando:"Leyendo el acta…"})});
       H.push({t:`Tabla J${m.j}`,i:"tabla",fn:()=>mostrarPanel(`Clasificación tras la jornada ${m.j}`,()=>{const d=GD[m.gid]||teamGroup(t);return tableHTML(tablaHasta(d,m.j),t.id,rivalOf(m,t.id).id)})});
       if(m.acta)H.push({t:"Acta",i:"doc",fn:()=>abrirFuera(urlActaRFFM(m))});
     }else{
