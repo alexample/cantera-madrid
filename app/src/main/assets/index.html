@@ -575,7 +575,7 @@ html[data-theme="minimal"] #sheet a{color:#fff;text-decoration:underline}
 .ob.c .ob-ic .ico{color:inherit;opacity:.85}
 .ob-img .crest{margin:0 auto 2px}
 .ob-t{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.ob-v{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ob-v{font-weight:700;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ob-v.o-W{color:var(--win)}.ob-v.o-L{color:var(--loss)}.ob-v.o-D{color:var(--muted)}
 .ob.nodo{border:1px solid var(--ink);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--line)!important}
 .ob.hot{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--accent)!important}
@@ -587,6 +587,20 @@ html[data-theme="minimal"] #sheet a{color:#fff;text-decoration:underline}
 .orb-pista{text-align:center;margin:6px 16px 14px;opacity:.8}
 .orb-prox .divrow-i{background:none!important;padding:0}
 @media (prefers-reduced-motion:reduce){.ob,.ob.c{transition:none;animation:none}}
+
+.orb-q{display:flex;gap:8px;margin:2px 0 10px}
+.orb-q input{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px}
+.orb-q button{width:44px;height:44px;border-radius:50%;border:none;background:var(--pitch2);color:var(--card);display:grid;place-items:center}
+.orb-q button svg{width:20px;height:20px}
+.opanel{scroll-margin-top:118px;border:1px solid var(--line);background:var(--card);border-radius:22px;margin:4px 0 12px;overflow:hidden;animation:opin .35s cubic-bezier(.2,.85,.25,1)}
+@keyframes opin{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.op-cab{display:flex;align-items:center;gap:10px;padding:12px 12px 8px 18px}
+.op-cab b{flex:1;font-size:16px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+.op-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);display:grid;place-items:center;transform:rotate(45deg)}
+.op-x .ico{width:16px;height:16px}
+.op-c{padding:0 4px 6px}
+.op-c .msg.b{border:none!important;background:transparent!important;max-width:100%;padding:4px 12px 12px;margin:0}
+.ob.sel{border:2px solid var(--pitch2)!important;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.06)}
 /* ===== Tiza: pino profundo, tiza y un solo acento latón. Una familia (DM Sans), jerarquía por tamaño y peso, sin sombras ===== */
 @font-face{font-family:"DM Sans";src:url("fonts/dmsans.ttf") format("truetype");font-weight:100 1000;font-display:swap}
 html[data-theme="tiza"]{--bg:#F3F5F2;--card:#FFFFFF;--ink:#1E3A30;--muted:#6E7D75;--line:#DCE3DE;--pitch:#1E3A30;--pitch2:#1E3A30;--chalk:#EAEFEB;--accent:#B8892B;--win:#1E3A30;--draw:#A3AEA7;--loss:#9A4A3A;--bubble:#EAEFEB;--radius:14px;color-scheme:light}
@@ -2292,11 +2306,15 @@ function render(){const app=$("#app");app.onclick=null;
   if(vista!==ULTIMA_VISTA&&ULTIMA_VISTA){app.classList.remove("t-entrar","t-volver");void app.offsetWidth;app.classList.add(VOLVIENDO?"t-volver":"t-entrar")}
   ULTIMA_VISTA=vista;VOLVIENDO=false;
   if(!IDX)return renderLoading(app);
-  if(state.view==="home")return renderHome(app);
-  if(state.view==="team")return renderTeam(app,TEAM.get(state.team));
-  if(state.view==="main")return renderChat(app,null);
-  if(state.view==="div")return renderDiv(app,state.div);
-  if(state.view==="jug")return renderJug(app,state.jug);
+  // Toda la navegación vive en la órbita: las vistas antiguas se convierten en burbujas
+  if(state.view!=="home"){const top=state.orb[state.orb.length-1];let nodo=null;
+    if(state.view==="team"&&state.team)nodo={k:"team",id:state.team};
+    else if(state.view==="main")nodo={k:"buscar"};
+    else if(state.view==="div"&&state.div)nodo={k:"div",gid:state.div};
+    else if(state.view==="jug"&&state.jugs[state.jug]){const j=state.jugs[state.jug];nodo={k:"jugador",tid:j.tid,key:j.k,n:j.n}}
+    if(nodo&&JSON.stringify(nodo)!==JSON.stringify(top))state.orb.push(nodo);
+    state.view="home";state.pila=[]}
+  return renderOrbita(app);
 }
 function renderLoading(app,err){
   app.innerHTML=`<header class="top"><h1>Cantera Madrid</h1><div class="sub">Fútbol base · Comunidad de Madrid</div></header>
@@ -2622,8 +2640,6 @@ function openSettings(){
    ${sw("previo","Antes del partido","Con el campo y cómo llegar.")}
    ${sw("meteo","Mal tiempo (24 h antes)","Si se prevé lluvia, nieve, tormenta, viento fuerte o hay aviso meteorológico oficial.")}
    <div class="tog"><div class="grow"><b>¿Cuánto antes?</b></div><div class="chips" style="padding:0">${[1,2,3,4,6].map(h=>`<button class="chip" data-h="${h}" style="${av.horas===h?"background:var(--pitch2);color:#fff":""}">${h} h</button>`).join("")}</div></div>
-   <div class="section-t">Inicio</div>
-   <div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn${state.vistaLista?" ghost":""}" data-vista="orbita" style="flex:1">Burbujas</button><button class="btn${state.vistaLista?"":" ghost"}" data-vista="lista" style="flex:1">Lista clásica</button></div>
    <div class="section-t">Compartir mis equipos</div>
    <div class="small" style="margin-bottom:8px">Crea un fichero con los equipos que sigues para mandarlo por WhatsApp, correo… La otra persona lo abre con la app y elige cuáles seguir.</div>
    <div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn" id="expEq" style="flex:1">${ic("compartir","sm")} Exportar</button><button class="btn ghost" id="impEq" style="flex:1">Importar fichero</button></div>
@@ -2650,6 +2666,74 @@ function openSettings(){
   });
 }
 
+/* ---------- Interacciones comunes del contenido (gráficas, tiempo, copiar acta) ---------- */
+function manejarUI(e){if(!e.target.closest("[data-copiar],[data-evo-tog],[data-evp],[data-mh]"))return false;
+    const cp=e.target.closest("[data-copiar]");if(cp){const a=ACTAS[cp.dataset.copiar];const mm=buscarPartido(cp.dataset.copiar);if(!a||!mm)return;const txt=resumenTexto(mm,a.game);
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Acta copiada"),()=>{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Acta copiada")}catch(_){toast("No se ha podido copiar")}ta.remove()});return}
+    const tg=e.target.closest("[data-evo-tog]");if(tg){state.evoSinRival=!state.evoSinRival;store.set("evo_sin_rival",state.evoSinRival);
+      document.querySelectorAll(".evo").forEach(ev=>{if(!ev.querySelector("[data-evo-tog]"))return;ev.classList.toggle("sin-riv",state.evoSinRival);const b=ev.querySelector("[data-evo-tog]");b.setAttribute("aria-pressed",String(!state.evoSinRival));b.querySelector(".evo-x").textContent=state.evoSinRival?"＋ mostrar":"✕ quitar"});return}
+    const ep=e.target.closest("[data-evp]");if(ep){const box=ep.closest(".evo");box.querySelector(".evo-det").textContent=ep.dataset.evp;box.querySelectorAll(".evo-p").forEach(c=>{c.classList.remove("on");c.setAttribute("r",4)});const c=ep.querySelector("circle");c.classList.add("on");c.setAttribute("r",6);return}
+    const mh=e.target.closest("[data-mh]");if(mh){const box=mh.closest(".meteo");const det=box.querySelector(".mt-det");det.textContent=JSON.parse(det.dataset.dets)[+mh.dataset.mh];box.querySelectorAll(".mt-band").forEach(b=>b.setAttribute("x",(+mh.dataset.mh)*50+1));return}
+  return true}
+
+/* ---------- Panel de detalle dentro de la órbita ---------- */
+let PANEL_TOKEN=0;
+function ctxOrb(){const n=state.orb[state.orb.length-1];return n}
+function equipoCtx(){const n=ctxOrb();const id=n.id||n.tid;return id?TEAM.get(id):null}
+function mostrarPanel(titulo,contenido,op={}){
+  const el=$("#opanel");if(!el)return;const tok=++PANEL_TOKEN;
+  const cab=`<div class="op-cab"><b>${titulo}</b><button class="op-x" aria-label="Cerrar">${ic("mas")}</button></div>`;
+  const pon=h=>{if(tok!==PANEL_TOKEN||!$("#opanel"))return;el.innerHTML=cab+`<div class="chat op-c"><div class="msg b wide">${h}</div></div>`;el.hidden=false;
+    el.querySelector(".op-x").onclick=()=>{PANEL_TOKEN++;el.hidden=true;el.innerHTML="";document.querySelectorAll(".ob.sel").forEach(x=>x.classList.remove("sel"))};
+    try{rellenarMeteo(el)}catch(e){}};
+  pon(`<span class="typing"><i></i><i></i><i></i></span> <span class="small op-prog">${op.cargando||"Cargando…"}</span>`);
+  if(!op.sinScroll)requestAnimationFrame(()=>el.scrollIntoView({behavior:"smooth",block:"start"}));
+  progresoChat=txt=>{if(tok!==PANEL_TOKEN)return;const p=el.querySelector(".op-prog");if(p)p.textContent=txt};
+  Promise.resolve().then(()=>typeof contenido==="function"?contenido():contenido).then(h=>pon(h==null||h===""?"No hay datos para esto todavía.":h)).catch(()=>pon("No se han podido cargar los datos. Inténtalo otra vez."));
+}
+// Pregunta libre o atajo (data-ask) en el contexto de la burbuja central
+function preguntarOrb(text){if(!text||!text.trim())return;const n=ctxOrb();const t=equipoCtx();
+  const tit=esc(text.startsWith("aqui:")?((CAMPOS[text.slice(5)]||{}).name||"Campo"):text.startsWith("ia:")?"Pregunta a la IA":text.replace(/^qc?:/,""));
+  if(text.startsWith("ia:"))return mostrarPanel(ic("ia")+" "+tit,()=>preguntarIAconCupo(t?t.id:"_main",text.slice(3),t),{cargando:"La IA está pensando…"});
+  if(n.k==="div"){const d=GD[n.gid];return mostrarPanel(tit,()=>{let h=answerDiv(d,text);
+    if(h&&h.actas)return leerActasGrupo(d,(a,b)=>progresoChat(`Leyendo las actas ${a}/${b}…`)).then(lista=>{DIVACTAS[n.gid]=statsActasGrupo(d,lista);const r=answerDiv(d,text);return r&&!r.actas?r:"No encuentro a ese jugador en las actas de la división."});
+    return h||`No lo he entendido. Prueba con: ${CHIPS_DIV.slice(0,6).join(", ").toLowerCase()}…`})}
+  if(t&&(n.k==="team"||n.k==="match"))return mostrarPanel(tit,async()=>(await answerTeam(t,text))||noEntiendo(text,t));
+  // Búsquedas: si el resultado es una lista corta de equipos o clubes, se convierten en burbujas
+  const tok=++PANEL_TOKEN;
+  Promise.resolve(handleMain(text)).then(h=>{h=h||noEntiendo(text,null);if(tok!==PANEL_TOKEN)return;
+    const box=document.createElement("div");box.innerHTML=typeof h==="string"?h:"";
+    const items=[...box.querySelectorAll("[data-ver],[data-ask^='qc:']")].map(el=>{const row=el.closest(".prow")||el;const b=row.querySelector("b");
+      return {t:(b?b.textContent:el.textContent).replace(/\s+/g," ").trim().slice(0,40),img:(row.querySelector(".crest")||{}).outerHTML||"",ver:el.dataset.ver||"",ask:el.dataset.ver?"":el.dataset.ask,s:((row.querySelector(".small")||{}).textContent||"").trim().slice(0,30)}})
+      .filter((x,i,a)=>x.t&&a.findIndex(y=>y.t===x.t&&y.ver===x.ver)===i);
+    if(items.length>=1&&items.length<=10){state.orb.push({k:"res",q:tit,items,html:h});render()}
+    else mostrarPanel(tit,h)}).catch(()=>mostrarPanel(tit,"No se han podido cargar los datos. Inténtalo otra vez."));
+  mostrarPanel(tit,new Promise(()=>{}),{cargando:"Buscando…"});PANEL_TOKEN=tok;
+}
+function irNodo(nodo){const tid=nodo.id||nodo.tid,t=tid&&TEAM.get(tid);
+  const ir=()=>{state.orb.push(nodo);state.view="home";render()};
+  if(t&&!GD[t.grupos[0]])loadGroup(t.grupos[0]).then(ir).catch(()=>toast("No se han podido cargar los datos"));
+  else if(nodo.k==="div"&&!GD[nodo.gid])loadGroup(nodo.gid).then(ir).catch(()=>toast("No se han podido cargar los datos"));else ir()}
+function clicPanel(e){
+  if(manejarUI(e))return;
+  const t=equipoCtx();
+  const a=e.target.closest("[data-ask]");if(a){preguntarOrb(a.dataset.ask);return}
+  const jg=e.target.closest("[data-jug]");if(jg){const[eid,k]=jg.dataset.jug.split("|");const nombre=((jg.querySelector(".tl-row")||jg).textContent||"").replace("›","").replace(/^\s*\d+\s+/,"").replace(/\s+/g," ").trim();irNodo({k:"jugador",tid:eid,key:k,n:nombre});return}
+  const fp=!e.target.closest("a,[data-ver]")&&e.target.closest("[data-fp]");if(fp&&t){irNodo({k:"match",tid:t.id,fp:fp.dataset.fp});return}
+  const cr=e.target.closest("[data-crono]");if(cr){const m=buscarPartido(cr.dataset.crono);if(m)mostrarPanel(ic("reloj")+" Goles y cambios",()=>leerActa(m).then(x=>x?cronoHTML(m,x.game):`No he podido leer el acta ahora mismo.<div>${linkRFFM(urlActaRFFM(m),"Acta en la RFFM")}</div>`),{cargando:"Leyendo el acta…"});return}
+  const pb=e.target.closest("[data-previa]");if(pb){const datos=pb.parentElement.querySelector(".pv-datos").value;mostrarPanel(ic("ia")+" Previa de la IA",()=>previaIA(datos).then(txt=>`<div>${fmtIA(txt)}</div><div class="small" style="opacity:.7;margin-top:6px">Texto de la IA a partir de los números de los dos equipos.</div>`),{cargando:"Preparando la previa…"});return}
+  const pn=e.target.closest("[data-pron]");if(pn){const eq=TEAM.get(pn.dataset.pron);mostrarPanel(ic("ia")+" Pronóstico explicado",()=>previaIA(pronosticoTexto(eq),"pronostico").then(fmtIA),{cargando:"Preparando la explicación…"});return}
+  const dv=e.target.closest("[data-div]");if(dv){irNodo({k:"div",gid:dv.dataset.div});return}
+  const vr=e.target.closest("[data-ver]");if(vr){irNodo({k:"team",id:vr.dataset.ver});return}
+  const o=e.target.closest("[data-open]");if(o){follow(o.dataset.open);irNodo({k:"team",id:o.dataset.open});return}
+}
+function jugadorPanel(nodo){const eq=TEAM.get(nodo.tid);if(!eq)return Promise.resolve("No encuentro su equipo esta temporada.");
+  return loadGroup(eq.grupos[0]).then(()=>actasEquipo(eq,(a,b)=>progresoChat(`Leyendo actas ${a}/${b}…`))).then(lista=>{
+    const st=statsJugadores(eq,lista);const p=st.find(x=>x.k===nodo.key)||st.find(x=>norm(x.nombre||"")===norm(nodo.n||""));
+    const j=state.jugs.find(x=>x.tid===nodo.tid&&x.k===nodo.key);if(p&&j){j.st={conv:p.conv,tit:p.tit,gol:p.gol};store.set("jugadores",state.jugs)}
+    return p?fichaJugadorHTML(eq,p,lista.length):`<b>${esc(completo(nodo.n||""))}</b><div class="small">Todavía no tengo actas suyas en este móvil.</div>`});
+}
+
 /* ---------- Órbita: navegación en burbujas ----------
    Inicio → equipo → partido. Cada burbuja con más dentro pasa al centro; las demás abren su detalle. */
 state.orb=[{k:"home"}];state.vistaLista=store.get("vista_lista",false);
@@ -2672,65 +2756,79 @@ function nodoOrb(n){
   if(n.k==="home"){
     const H=[];
     if(followed.length<=5)followed.forEach(t=>H.push(eqB(t)));else H.push({t:"Mis equipos",v:String(followed.length),i:"escudo",ir:{k:"teams"}});
-    H.push({t:"Seguir equipo",i:"mas",fn:()=>{state.view="main";state.chats._main=null;render();setTimeout(()=>window.__ask&&window.__ask("Buscar un equipo"),50)}});
-    H.push({t:"Buscar",i:"lupa",fn:()=>{state.view="main";render()}});
-    H.push({t:"Aquí",i:"pin",fn:()=>{state.view="main";render();setTimeout(()=>window.__preguntar&&window.__preguntar("¿Qué se juega aquí?"),50)}});
+    H.push({t:"Seguir equipo",i:"mas",fn:()=>{state.flow=null;state.orb.push({k:"buscar"});render();setTimeout(()=>preguntarOrb("Buscar un equipo"),60)}});
+    H.push({t:"Buscar",i:"lupa",ir:{k:"buscar"}});
+    H.push({t:"Aquí",i:"pin",fn:()=>{state.orb.push({k:"buscar"});render();setTimeout(()=>preguntarOrb("¿Qué se juega aquí?"),60)}});
     if(state.jugs.length)H.push({t:"Mis jugadores",v:String(state.jugs.length),i:"persona",ir:{k:"jugs"}});
     const gs=[...new Set(followed.map(t=>t.grupos[0]).filter(Boolean))];
     if(gs.length)H.push({t:"Divisiones",v:String(gs.length),i:"copa",ir:{k:"divs"}});
     return {c:{t:"Cantera Madrid",s:followed.length?`${followed.length} equipo${followed.length>1?"s":""}`:"Empieza siguiendo un equipo",i:"balon"},h:H};
   }
   if(n.k==="teams")return {c:{t:"Mis equipos",s:`${followed.length} equipos`,i:"escudo"},h:followed.map(eqB)};
-  if(n.k==="jugs")return {c:{t:"Mis jugadores",i:"persona"},h:state.jugs.map((j,i)=>({t:completo(j.n).split(" ").slice(0,2).join(" "),i:"persona",fn:()=>{state.pila=[{view:"home"}];state.view="jug";state.jug=i;render()}}))};
+  if(n.k==="jugs")return {c:{t:"Mis jugadores",i:"persona"},h:state.jugs.map(j=>{const eq=TEAM.get(j.tid);return {t:completo(j.n).split(" ").slice(0,2).join(" "),img:eq?crest(eq,26):"",i:"persona",ir:{k:"jugador",tid:j.tid,key:j.k,n:j.n}}})};
+  if(n.k==="res")return {c:{t:n.q,s:`${n.items.length} resultado${n.items.length>1?"s":""}`,i:"lupa"},entrada:"Buscar otra cosa…",todo:()=>mostrarPanel(n.q,n.html),
+    h:n.items.map(x=>({t:x.t,v:x.ver?(TEAM.get(x.ver)?(CATN[TEAM.get(x.ver).cat]||"")+(TEAM.get(x.ver).fem?" fem.":""):""):"",img:x.img,i:x.img?"":"escudo",ir:x.ver?{k:"team",id:x.ver}:null,fn:x.ver?null:()=>preguntarOrb(x.ask)}))};
+  if(n.k==="buscar")return {c:{t:"Buscar",s:"equipos, jugadores, campos",i:"lupa"},entrada:"Nombre de equipo, jugador o campo…",
+    h:[["Equipo","escudo","Buscar un equipo"],["Jugador","persona","Buscar un jugador"],["Ayúdame","brujula","Ayúdame a encontrar un equipo"],["Clasificaciones","tabla","Ver clasificaciones"],["Aquí","pin","¿Qué se juega aquí?"]].map(([t,i,q])=>({t,i,fn:()=>{state.flow=null;preguntarOrb(q)}}))};
+  if(n.k==="div"){const g=grupo(n.gid),d=GD[n.gid];
+    const H=[["Tabla","tabla","Clasificación"],["Última jornada","flag","Última jornada"],["Próxima jornada","cal","Próxima jornada"],["Pichichi","balon","Pichichi"],["Porteros","guante","Porteros"],["Mejor defensa","escudo","Mejor defensa"],["Más goleados","aviso","Más goleados"],["Tarjetas","doc","Tarjetas"],["Rachas","trend","Rachas"],["Pronóstico","ia","Pronóstico"]].map(([t,i,q])=>({t,i,fn:()=>preguntarOrb(q)}));
+    return {c:{t:g?g.comp.replace(/Primera División Autonómica/i,"1ª Autonómica").replace(/Segunda División Autonómica/i,"2ª Autonómica"):"División",s:g?`${g.grupo} · ${CATN[g.cat]||""}`:"",i:"copa"},h:H,entrada:"Pregunta por la división o un jugador…",todo:()=>preguntarOrb("Datos de la liga")}}
+  if(n.k==="jugador"){const eq=TEAM.get(n.tid);const sigo=sigueJ(n.tid,n.key);
+    return {c:{t:completo(n.n||"Jugador"),s:eq?cortoEq(eq):"",i:"persona"},auto:()=>mostrarPanel(ic("persona")+" "+esc(completo(n.n||"Jugador")),()=>jugadorPanel(n),{cargando:"Leyendo sus partidos…",sinScroll:true}),
+      h:[...(eq?[{t:cortoEq(eq),img:crest(eq,30),ir:{k:"team",id:eq.id}}]:[]),{t:sigo?"Siguiendo":"Seguir",i:"estrella",hot:!sigo,fn:()=>{const b=document.createElement("button");b.dataset.seguirj=`${n.tid}|${n.key}|${n.n||""}`;document.body.appendChild(b);b.click();b.remove();render()}}]}}
   if(n.k==="divs"){const gs=[...new Set(followed.map(t=>t.grupos[0]).filter(Boolean))];
-    return {c:{t:"Mis divisiones",i:"copa"},h:gs.map(gid=>{const g=grupo(gid);return {t:g?g.comp.replace(/Primera División Autonómica/i,"1ª Autonómica").replace(/Segunda División Autonómica/i,"2ª Autonómica"):"División",i:"copa",fn:()=>{state.pila=[{view:"home"}];state.view="div";state.div=gid;render()}}})}}
+    return {c:{t:"Mis divisiones",i:"copa"},h:gs.map(gid=>{const g=grupo(gid);return {t:g?g.comp.replace(/Primera División Autonómica/i,"1ª Autonómica").replace(/Segunda División Autonómica/i,"2ª Autonómica"):"División",i:"copa",ir:{k:"div",gid}}})}}
   const t=TEAM.get(n.id||n.tid);if(!t)return {c:{t:"—"},h:[]};
   if(n.k==="team"){
     const p=posDe(t),lm=lastMatch(t),nm=nextMatch(t),sigo=state.follows.includes(t.id);
     const H=[];
     if(lm){const o=outcome(lm,t.id);H.push({t:"Último",v:`${lm.hg}–${lm.ag}`,o,i:"flag",ir:{k:"match",tid:t.id,fp:firma(lm)}})}
     if(nm)H.push({t:"Próximo",v:diaCorto(nm),i:"cal",hot:true,ir:{k:"match",tid:t.id,fp:firma(nm)}});
-    H.push({t:"Tabla",v:p?p.pos+"º":"",i:"tabla",fn:()=>abrirDetalle(t,{ask:"Clasificación"})});
-    H.push({t:"Evolución",i:"trend",fn:()=>abrirDetalle(t,{ask:"Evolución"})});
-    H.push({t:"Jugadores",i:"persona",fn:()=>abrirDetalle(t,{ask:"Jugadores"})});
-    H.push({t:"Goleadores",i:"balon",fn:()=>abrirDetalle(t,{ask:"Goleadores"})});
+    H.push({t:"Tabla",v:p?p.pos+"º":"",i:"tabla",fn:()=>preguntarOrb("Clasificación")});
+    H.push({t:"Evolución",i:"trend",fn:()=>preguntarOrb("Evolución")});
+    H.push({t:"Jugadores",i:"persona",fn:()=>preguntarOrb("Jugadores")});
+    H.push({t:"Goleadores",i:"balon",fn:()=>preguntarOrb("Goleadores")});
+    H.push({t:"Calendario",i:"cal",fn:()=>preguntarOrb("Calendario")});
+    if(t.grupos[0])H.push({t:"División",i:"copa",ir:{k:"div",gid:t.grupos[0]}});
     H.push({t:"Club",i:"brujula",fn:()=>historiaClub(t)});
     H.push(sigo?{t:"Ajustes",i:"engranaje",fn:()=>openTeamSettings(t)}:{t:"Seguir",i:"estrella",hot:true,fn:()=>{follow(t.id);toast("Añadido a tus equipos");renderOrbita($("#app"))}});
     const fila=(m,tit)=>m?`<button class="divrow" data-pm="${t.id}|${esc(firma(m))}"><span class="divrow-i">${ic(m.played?"flag":"cal")}</span><span class="grow"><b>${tit} · ${m.played?`${{W:"Victoria",D:"Empate",L:"Derrota"}[outcome(m,t.id)]} ${m.hg}–${m.ag}`:`${esc(diaCorto(m))}${m.time?" "+esc(m.time):""}`}</b><span class="small">${m.home===t.id?"En casa":"Fuera"} contra ${esc(rivalOf(m,t.id).n)}${!m.played&&CAMPOS[m.campo]?" · "+esc(CAMPOS[m.campo].name||""):""}</span></span><span class="divrow-f">›</span></button>`:"";
-    return {c:{t:cortoEq(t),s:p?`${p.pos}º · ${p.pts} pts`:(CATN[t.cat]||""),img:crest(t,46),col:colorEquipo(t)},h:H,todo:()=>abrirDetalle(t),pie:`<div class="orb-prox">${fila(nm,"Próximo")}${fila(lm,"Último")}</div>`};
+    return {c:{t:cortoEq(t),s:p?`${p.pos}º · ${p.pts} pts`:(CATN[t.cat]||""),img:crest(t,46),col:colorEquipo(t)},h:H,entrada:"Pregunta sobre el equipo…",todo:()=>mostrarPanel(esc(t.name),()=>`<div class="blqs">${fichaInicialHTML(t,focoPartido(t))}</div>`),pie:`<div class="orb-prox">${fila(nm,"Próximo")}${fila(lm,"Último")}</div>`};
   }
   if(n.k==="match"){
     const m=teamMatches(t).find(x=>firma(x)===n.fp);if(!m)return {c:{t:"Partido"},h:[]};
     const riv=rivalOf(m,t.id),rt=TEAM.get(riv.id),casa=m.home===t.id,c=CAMPOS[m.campo];
     const H=[];
     if(m.played){
-      H.push({t:"Ficha",i:"hoja",fn:()=>abrirDetalle(t,{m})});
-      if(m.acta&&ANDROID)H.push({t:"Goles y cambios",i:"reloj",fn:()=>abrirDetalle(t,{m,crono:true})});
-      H.push({t:`Tabla J${m.j}`,i:"tabla",fn:()=>abrirDetalle(t,{m})});
+      const fichaM=()=>fichaPartidoMsgs(t,m).map(x=>x.h).join("");
+      H.push({t:"Ficha",i:"hoja",fn:()=>mostrarPanel(`J${m.j} · ${esc(m.homeN)} ${m.hg}–${m.ag} ${esc(m.awayN)}`,fichaM)});
+      if(m.acta&&ANDROID)H.push({t:"Goles y cambios",i:"reloj",fn:()=>mostrarPanel(ic("reloj")+" Goles y cambios",()=>leerActa(m).then(x=>x?cronoHTML(m,x.game):`No he podido leer el acta ahora mismo.<div>${linkRFFM(urlActaRFFM(m),"Acta en la RFFM")}</div>`),{cargando:"Leyendo el acta…"})});
+      H.push({t:`Tabla J${m.j}`,i:"tabla",fn:()=>mostrarPanel(`Clasificación tras la jornada ${m.j}`,()=>{const d=GD[m.gid]||teamGroup(t);return tableHTML(tablaHasta(d,m.j),t.id,rivalOf(m,t.id).id)})});
       if(m.acta)H.push({t:"Acta",i:"doc",fn:()=>abrirFuera(urlActaRFFM(m))});
     }else{
-      H.push({t:"Previa",i:"ia",hot:true,fn:()=>abrirDetalle(t,{ask:"Previa"})});
-      H.push({t:"Tiempo",i:"nube",fn:()=>abrirDetalle(t,{ask:"¿Qué tiempo hará?"})});
+      H.push({t:"Previa",i:"ia",hot:true,fn:()=>preguntarOrb("Previa")});
+      H.push({t:"Tiempo",i:"nube",fn:()=>preguntarOrb("¿Qué tiempo hará?")});
       if(c)H.push({t:"Cómo llegar",i:"ruta",fn:()=>abrirFuera(navUrl(c))});
-      H.push({t:"Ficha",i:"hoja",fn:()=>abrirDetalle(t,{m})});
+      H.push({t:"Ficha",i:"hoja",fn:()=>mostrarPanel(`J${m.j??"?"} · ${esc(m.homeN)} – ${esc(m.awayN)}`,()=>fichaProxMsgs(t,m).map(x=>x.h).join(""))});
       const ida=teamMatches(t).find(x=>x.played&&x!==m&&rivalOf(x,t.id).id===riv.id);
       if(ida)H.push({t:"Ida",v:`${ida.hg}–${ida.ag}`,o:outcome(ida,t.id),i:"vs",ir:{k:"match",tid:t.id,fp:firma(ida)}});
     }
     if(rt)H.push({t:cortoEq(rt),img:crest(rt,30),v:(posDe(rt)||{}).pos?posDe(rt).pos+"º":"",ir:{k:"team",id:rt.id}});
     const res=m.played?`${m.hg}–${m.ag}`:(m.time||"");
     const pie=`<div class="orb-prox"><div class="divrow" style="cursor:default"><span class="divrow-i">${ic(casa?"casa":"fuera")}</span><span class="grow"><b>${m.date?esc(fdate(m.date)):"Fecha por confirmar"}${m.time?" · "+esc(m.time):""}</b><span class="small">${esc(m.homeN)} – ${esc(m.awayN)}${c?" · "+esc(c.name||""):""}</span></span></div></div>`;
-    return {pie,c:{t:`J${m.j??"?"} · ${m.played?{W:"Victoria",D:"Empate",L:"Derrota"}[outcome(m,t.id)]:diaCorto(m)}`,big:res,s:`${casa?"en casa":"fuera"} · ${cortoEq(rt||{name:riv.n})}`,i:m.played?"flag":"cal"},h:H,todo:()=>abrirDetalle(t,{m})};
+    return {pie,c:{t:`J${m.j??"?"} · ${m.played?{W:"Victoria",D:"Empate",L:"Derrota"}[outcome(m,t.id)]:diaCorto(m)}`,big:res,s:`${casa?"en casa":"fuera"} · ${cortoEq(rt||{name:riv.n})}`,i:m.played?"flag":"cal"},h:H,todo:()=>mostrarPanel(m.played?`J${m.j} · ${esc(m.homeN)} ${m.hg}–${m.ag} ${esc(m.awayN)}`:`J${m.j??"?"} · ${esc(m.homeN)} – ${esc(m.awayN)}`,()=>(m.played?fichaPartidoMsgs(t,m):fichaProxMsgs(t,m)).map(x=>x.h).join(""))};
   }
   return {c:{t:"—"},h:[]};
 }
-function tituloNodo(n){if(n.k==="home")return "Inicio";if(n.k==="teams")return "Mis equipos";if(n.k==="jugs")return "Jugadores";if(n.k==="divs")return "Divisiones";
+function tituloNodo(n){if(n.k==="home")return "Inicio";if(n.k==="res")return n.q;if(n.k==="buscar")return "Buscar";if(n.k==="jugador")return completo(n.n||"Jugador");if(n.k==="div"){const g=grupo(n.gid);return g?g.comp.replace(/Primera División Autonómica/i,"1ª Autonómica").replace(/Segunda División Autonómica/i,"2ª Autonómica"):"División"}if(n.k==="teams")return "Mis equipos";if(n.k==="jugs")return "Jugadores";if(n.k==="divs")return "Divisiones";
   const t=TEAM.get(n.id||n.tid);if(n.k==="team")return t?cortoEq(t):"Equipo";const m=t&&teamMatches(t).find(x=>firma(x)===n.fp);return m?`J${m.j??"?"}`:"Partido"}
 function renderOrbita(app){
   state.pila=[];
   const followed=state.follows.map(id=>TEAM.get(id)).filter(Boolean);
   const pendientes=[...followed.map(t=>t.grupos[0])].filter(g=>g&&!GD[g]);
   const n=state.orb[state.orb.length-1];
-  if(n.id||n.tid){const t=TEAM.get(n.id||n.tid);if(t&&!GD[t.grupos[0]]){loadGroup(t.grupos[0]).then(()=>{if(state.view==="home")renderOrbita(app)}).catch(()=>{});}}
+  if(n.id||n.tid){const t=TEAM.get(n.id||n.tid);if(t&&!GD[t.grupos[0]]){app.innerHTML=`<div class="empty"><span class="typing"><i></i><i></i><i></i></span></div>`;loadGroup(t.grupos[0]).then(()=>{if(state.view==="home")renderOrbita(app)}).catch(()=>{});return}}
+  if(n.k==="div"&&!GD[n.gid]){app.innerHTML=`<div class="empty"><span class="typing"><i></i><i></i><i></i></span></div>`;loadGroup(n.gid).then(()=>{if(state.view==="home")renderOrbita(app)}).catch(()=>{});return}
   const N=nodoOrb(n);
   const migas=state.orb.map((x,i)=>i<state.orb.length-1?`<button class="miga" data-miga="${i}">${esc(tituloNodo(x))}</button><span class="miga-s">›</span>`:`<span class="miga on">${esc(tituloNodo(x))}</span>`).join("");
   const W=Math.min(window.innerWidth-24,420),hs=N.h.length,bs=hs<=6?88:hs<=8?80:72,cs=Math.round(W*.36),R=W/2-bs/2-4;
@@ -2746,6 +2844,8 @@ function renderOrbita(app){
     </div>
     ${state.orb.length===1&&prox.length?`<div class="section-t">Próximos partidos</div><div class="orb-prox">${prox.map(({t,m})=>`<button class="divrow" data-pm="${t.id}|${esc(firma(m))}"><span class="divrow-i">${crest(t,28)}</span><span class="grow"><b>${esc(cortoEq(t))} · ${esc(diaCorto(m))}${m.time?" "+esc(m.time):""}</b><span class="small">${m.home===t.id?"En casa":"Fuera"} contra ${esc(rivalOf(m,t.id).n)}</span></span><span class="divrow-f">›</span></button>`).join("")}</div>`:""}
     ${state.orb.length===1&&!followed.length?`<div class="small" style="text-align:center;margin:8px 16px">Toca «Seguir equipo» para añadir el primero.</div>`:""}
+    ${N.entrada?`<form class="inp orb-q" id="oq"><input id="oqi" placeholder="${esc(N.entrada)}" autocomplete="off" enterkeyhint="send"><button aria-label="Preguntar">${icons.send}</button></form>`:""}
+    <section class="opanel" id="opanel" hidden></section>
     ${N.pie||""}
     <div class="small orb-pista">${state.orb.length===1?"Toca una burbuja: las de borde doble se abren en su propia órbita.":"Toca la burbuja del centro para ver toda la ficha."}</div>
   </main>`;
@@ -2754,21 +2854,25 @@ function renderOrbita(app){
   if($("#oback"))$("#oback").onclick=()=>{state.orb.pop();renderOrbita(app)};
   app.querySelectorAll("[data-miga]").forEach(b=>b.onclick=()=>{state.orb=state.orb.slice(0,+b.dataset.miga+1);renderOrbita(app)});
   const ct=app.querySelector(".ob.c[data-todo]");if(ct)ct.onclick=()=>N.todo();
+  if($("#oq"))$("#oq").onsubmit=e=>{e.preventDefault();const v=$("#oqi").value;$("#oqi").value="";$("#oqi").blur();preguntarOrb(v)};
+  $("#opanel").onclick=clicPanel;
+  window.__ask=window.__preguntar=preguntarOrb;
+  if(N.auto)N.auto();
   app.querySelectorAll("[data-ob]").forEach(b=>b.onclick=()=>{const x=N.h[+b.dataset.ob];
     if(x.ir){const tid=x.ir.id||x.ir.tid,t=tid&&TEAM.get(tid);
       const ir=()=>{state.orb.push(x.ir);renderOrbita(app)};
       if(t&&!GD[t.grupos[0]]){b.classList.add("cargando");loadGroup(t.grupos[0]).then(ir).catch(()=>{b.classList.remove("cargando");toast("No se han podido cargar los datos")})}else ir()}
-    else if(x.fn)x.fn()});
+    else if(x.fn){app.querySelectorAll(".ob.sel").forEach(o=>o.classList.remove("sel"));b.classList.add("sel");x.fn()}});
   app.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const[tid,fp]=b.dataset.pm.split("|");const top=state.orb[state.orb.length-1];
     if(top.k==="team"&&top.id===tid)state.orb.push({k:"match",tid,fp});else state.orb=[{k:"home"},{k:"team",id:tid},{k:"match",tid,fp}];renderOrbita(app)});
-  if(pendientes.length)Promise.all(pendientes.map(g=>loadGroup(g).catch(()=>null))).then(()=>{if(state.view==="home"&&!state.vistaLista)renderOrbita(app);recogerActasNoche()});
+  if(pendientes.length&&state.orb.length===1)Promise.all(pendientes.map(g=>loadGroup(g).catch(()=>null))).then(()=>{if(state.view==="home"&&state.orb.length===1)renderOrbita(app);recogerActasNoche()});
 }
 
 function volver(){VOLVIENDO=true;const p=state.pila.pop();if(p){state.view=p.view;state.team=p.team;if(p.div)state.div=p.div;if(p.jug!=null)state.jug=p.jug}else state.view="home";render()}
 window.atras=()=>{
   if(sheetAbierta()){closeSheet();return true}
   if(state.view!=="home"){volver();return true}
-  if(!state.vistaLista&&state.orb.length>1){state.orb.pop();render();return true}
+  if(state.orb.length>1){state.orb.pop();render();return true}
   return false;
 };
 /* ---------- historia del club (Wikipedia) ---------- */
