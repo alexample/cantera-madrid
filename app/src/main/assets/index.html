@@ -2901,7 +2901,7 @@ function renderOrbita(app){
       const ir=()=>{b.classList.add("crece");b.style.setProperty("--k",(cs/bs).toFixed(2));setTimeout(()=>{state.orb.push(x.ir);renderOrbita(app)},260)};
       if(t&&!GD[t.grupos[0]]){b.classList.add("cargando");loadGroup(t.grupos[0]).then(ir).catch(()=>{b.classList.remove("cargando");toast("No se han podido cargar los datos")})}else ir()}
     else if(x.fn){app.querySelectorAll(".ob.sel").forEach(o=>o.classList.remove("sel"));b.classList.add("sel");x.fn()}});
-  app.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const[tid,fp]=b.dataset.pm.split("|");const top=state.orb[state.orb.length-1];
+  app.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const i0=b.dataset.pm.indexOf("|"),tid=b.dataset.pm.slice(0,i0),fp=b.dataset.pm.slice(i0+1);const top=state.orb[state.orb.length-1];
     if(top.k==="team"&&top.id===tid)state.orb.push({k:"match",tid,fp});else state.orb=[{k:"home"},{k:"team",id:tid},{k:"match",tid,fp}];renderOrbita(app)});
   if(pendientes.length&&state.orb.length===1)Promise.all(pendientes.map(g=>loadGroup(g).catch(()=>null))).then(()=>{if(state.view==="home"&&state.orb.length===1)renderOrbita(app);recogerActasNoche()});
 }
