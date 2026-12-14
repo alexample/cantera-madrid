@@ -614,6 +614,25 @@ html[data-theme="minimal"] #sheet a{color:#fff;text-decoration:underline}
 #bbInicio{background:var(--pitch2);color:var(--card);border-color:var(--pitch2)}
 @keyframes nbbin{from{transform:scale(.4);opacity:0}}
 .orbmain{padding-bottom:96px}
+
+/* Cabecera de la órbita: camino de mini burbujas + título grande */
+header.orbtop{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:16px}
+.camino{display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px 0}
+.camino::-webkit-scrollbar{display:none}
+.cam{display:flex;align-items:center;gap:6px;flex:none;background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer}
+.cam-b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);overflow:hidden;flex:none}
+.cam-b .ico{width:16px;height:16px}
+.cam-b .crest{width:22px!important;height:22px!important;border:none!important;background:#fff!important}
+.cam-t{font-size:12.5px;opacity:.82;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:2px}
+.cam.on .cam-b{background:currentColor;border-color:currentColor;width:36px;height:36px;box-shadow:0 0 0 3px rgba(255,255,255,.18)!important}
+.cam.on .cam-b .ico{color:var(--pitch,#1E3A30);filter:invert(0)}
+.cam-l{flex:none;width:16px;height:1px;background:currentColor;opacity:.4;margin:0 6px}
+.orbtop .toprow{align-items:flex-end}
+.orbtop h1.tn{font-size:30px!important;line-height:1.05;letter-spacing:-.03em}
+.orbtop .sub{margin-top:4px}
+.gearb{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;display:grid;place-items:center;flex:none}
+.gearb svg{width:20px;height:20px}
+html[data-theme="minimal"] .cam-b,html[data-theme="minimal"] .gearb{border-color:#fff}
 /* ===== Tiza: pino profundo, tiza y un solo acento latón. Una familia (DM Sans), jerarquía por tamaño y peso, sin sombras ===== */
 @font-face{font-family:"DM Sans";src:url("fonts/dmsans.ttf") format("truetype");font-weight:100 1000;font-display:swap}
 html[data-theme="tiza"]{--bg:#F3F5F2;--card:#FFFFFF;--ink:#1E3A30;--muted:#6E7D75;--line:#DCE3DE;--pitch:#1E3A30;--pitch2:#1E3A30;--chalk:#EAEFEB;--accent:#B8892B;--win:#1E3A30;--draw:#A3AEA7;--loss:#9A4A3A;--bubble:#EAEFEB;--radius:14px;color-scheme:light}
@@ -2866,12 +2885,23 @@ function renderOrbita(app){
   if(n.id||n.tid){const t=TEAM.get(n.id||n.tid);if(t&&!GD[t.grupos[0]]){app.innerHTML=`<div class="empty"><span class="typing"><i></i><i></i><i></i></span></div>`;loadGroup(t.grupos[0]).then(()=>{if(state.view==="home")renderOrbita(app)}).catch(()=>{});return}}
   if(n.k==="div"&&!GD[n.gid]){app.innerHTML=`<div class="empty"><span class="typing"><i></i><i></i><i></i></span></div>`;loadGroup(n.gid).then(()=>{if(state.view==="home")renderOrbita(app)}).catch(()=>{});return}
   const N=nodoOrb(n);
-  const migas=state.orb.map((x,i)=>i<state.orb.length-1?`<button class="miga" data-miga="${i}">${esc(tituloNodo(x))}</button><span class="miga-s">›</span>`:`<span class="miga on">${esc(tituloNodo(x))}</span>`).join("");
+  // Camino de burbujas: cada nivel es una mini burbuja unida a la siguiente por una línea de tiza
+  const icoNodo=x=>{const tt=TEAM.get(x.id||x.tid);if(x.k==="team"&&tt)return crest(tt,22);
+    return ic({home:"casa",teams:"escudo",jugs:"persona",divs:"copa",div:"copa",buscar:"lupa",res:"lupa",jugador:"persona"}[x.k]||(x.k==="match"?"flag":"balon"))};
+  const subNodo=x=>{if(x.k==="div"){const g=grupo(x.gid);return g?`${g.grupo} · ${CATN[g.cat]||""}${g.fem?" fem.":""}`:""}
+    if(x.k==="team"){const tt=TEAM.get(x.id);const p=tt&&posDe(tt);return tt?`${CATN[tt.cat]||""}${p?` · ${p.pos}º con ${p.pts} pts`:""}`:""}
+    if(x.k==="match"){const tt=TEAM.get(x.tid);return tt?cortoEq(tt):""}
+    if(x.k==="jugador"){const tt=TEAM.get(x.tid);return tt?cortoEq(tt):""}return ""};
+  const migas=state.orb.map((x,i)=>{const ult=i===state.orb.length-1;
+    return `${i?'<span class="cam-l" aria-hidden="true"></span>':""}<button class="cam${ult?" on":""}" ${ult?'aria-current="page"':`data-miga="${i}"`} aria-label="${esc(tituloNodo(x))}"><span class="cam-b">${icoNodo(x)}</span>${ult?"":`<span class="cam-t">${esc(tituloNodo(x))}</span>`}</button>`}).join("");
+
   const W=Math.min(window.innerWidth-24,420),hs=N.h.length,bs=hs<=6?88:hs<=9?80:78,cs=Math.round(W*(hs>9?.32:.36)),R=W/2-bs/2-4;
   const ib=x=>x.img?`<span class="ob-img">${x.img}</span>`:x.i?`<span class="ob-ic">${ic(x.i)}</span>`:"";
   const prox=followed.map(t=>({t,m:nextMatch(t)})).filter(x=>x.m&&x.m.date).sort((a,b)=>a.m.date-b.m.date).slice(0,4);
-  app.innerHTML=`<header class="top"><div class="toprow">${state.orb.length>1?`<button class="iconbtn" id="oback" aria-label="Volver">${icons.back}</button>`:""}<div class="grow"><h1${state.orb.length>1?' class="tn"':""}>${state.orb.length>1?esc(tituloNodo(n)):"Cantera Madrid"}</h1>${state.orb.length>1?"":`<div class="sub">Fútbol base · temporada ${esc(IDX.temporada||"")}</div>`}</div>
-    <button class="iconbtn" id="gear" aria-label="Ajustes">${icons.gear}</button></div>${state.orb.length>1?`<nav class="migas">${migas}</nav>`:""}</header>
+  const sub=state.orb.length>1?subNodo(n):`Fútbol base · temporada ${IDX.temporada||""}`;
+  app.innerHTML=`<header class="top orbtop">${state.orb.length>1?`<nav class="camino" aria-label="Dónde estás">${migas}</nav>`:""}
+    <div class="toprow"><div class="grow"><h1${state.orb.length>1?' class="tn"':""}>${state.orb.length>1?esc(tituloNodo(n)):"Cantera Madrid"}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:""}</div>
+    <button class="gearb" id="gear" aria-label="Ajustes">${icons.gear}</button></div></header>
   <main class="orbmain">
     <div class="orb" id="orb" style="width:${W}px;height:${W}px">
       <div class="ob c" style="width:${cs}px;height:${cs}px;${N.c.col?`--eq:${N.c.col}`:""}" ${N.todo?'data-todo="1" role="button" tabindex="0"':""}>${ib(N.c)}<b>${esc(N.c.t)}</b>${N.c.big?`<span class="ob-big">${esc(N.c.big)}</span>`:""}${N.c.s?`<span class="ob-s">${esc(N.c.s)}</span>`:""}${N.todo?`<span class="ob-todo">ver todo</span>`:""}</div>
@@ -2909,6 +2939,7 @@ function renderOrbita(app){
   orbEl.addEventListener("click",e=>{if(movido){e.stopPropagation();e.preventDefault();movido=false}},true);
   $("#gear").onclick=openSettings;
   if($("#oback"))$("#oback").onclick=()=>{state.orb.pop();renderOrbita(app)};
+  {const cm=app.querySelector(".camino");if(cm)cm.scrollLeft=cm.scrollWidth}
   if($("#bbAtras"))$("#bbAtras").onclick=()=>{VOLVIENDO=true;state.orb.pop();render()};
   if($("#bbInicio"))$("#bbInicio").onclick=()=>{VOLVIENDO=true;state.orb=[{k:"home"}];render()};
   app.querySelectorAll("[data-miga]").forEach(b=>b.onclick=()=>{state.orb=state.orb.slice(0,+b.dataset.miga+1);renderOrbita(app)});
