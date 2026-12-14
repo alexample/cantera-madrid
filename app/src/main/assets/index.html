@@ -2714,6 +2714,8 @@ function openSettings(){
    <div class="section-t">Compartir mis equipos</div>
    <div class="small" style="margin-bottom:8px">Crea un fichero con los equipos que sigues para mandarlo por WhatsApp, correo… La otra persona lo abre con la app y elige cuáles seguir.</div>
    <div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn" id="expEq" style="flex:1">${ic("compartir","sm")} Exportar</button><button class="btn ghost" id="impEq" style="flex:1">Importar fichero</button></div>
+   <div class="section-t">Sonido</div>
+   <div class="tog"><div class="grow"><b>Sonidos al tocar</b><div class="small">Pulsaciones, giro de la rueda y transiciones</div></div><button class="sw ${SND.on?"on":""}" id="swSonido" aria-label="Sonidos al tocar"></button></div>
    <div class="section-t">Apariencia</div>
    <div class="themes">
     <button class="theme ${state.tema==="tiza"?"on":""}" data-tema="tiza"><div class="pv" style="background:#F3F5F2"><div style="position:absolute;left:0;right:0;top:0;height:26px;background:#1E3A30"></div><div style="position:absolute;left:8px;right:8px;bottom:8px;height:18px;border:1px solid #DCE3DE;border-radius:5px;background:#fff;box-shadow:inset 3px 0 0 #B8892B"></div></div><b>Tiza</b><div class="small">Pino, tiza y latón</div></button>
@@ -2729,6 +2731,7 @@ function openSettings(){
     document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw;av[k]=!av[k];b.classList.toggle("on",av[k]);guardar()});
     document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{av.horas=+b.dataset.h;document.querySelectorAll("[data-h]").forEach(x=>x.style.cssText=+x.dataset.h===av.horas?"background:var(--pitch2);color:#fff":"");guardar()});
     $("#sheet").querySelectorAll("[data-vista]").forEach(b=>b.onclick=()=>{state.vistaLista=b.dataset.vista==="lista";store.set("vista_lista",state.vistaLista);closeSheet();if(state.view==="home")render()});
+    $("#swSonido").onclick=()=>{SND.on=!SND.on;store.set("sonido",SND.on);$("#swSonido").classList.toggle("on",SND.on);if(SND.on)sonar("ok")};
     $("#expEq").onclick=exportarEquipos;$("#impEq").onclick=()=>{closeSheet();importarFichero()};
     if($("#permiso"))$("#permiso").onclick=()=>{try{AndroidApp.pedirPermiso();AndroidApp.abrirAjustesNotificaciones()}catch(e){}};
     document.querySelectorAll("[data-tema]").forEach(b=>b.onclick=()=>{state.tema=b.dataset.tema;store.set("tema",state.tema);aplicarTema();document.querySelectorAll("[data-tema]").forEach(x=>x.classList.toggle("on",x.dataset.tema===state.tema))});
@@ -2754,6 +2757,7 @@ function equipoCtx(){const n=ctxOrb();const id=n.id||n.tid;return id?TEAM.get(id
 function mostrarPanel(titulo,contenido,op={}){
   const el=$("#opanel");if(!el)return;const tok=++PANEL_TOKEN;
   const cab=`<div class="op-cab"><b>${titulo}</b><button class="op-x" aria-label="Cerrar">${ic("mas")}</button></div>`;
+  if(!op.sinScroll)sonar("panel");
   const pon=h=>{if(tok!==PANEL_TOKEN||!$("#opanel"))return;el.innerHTML=cab+`<div class="chat op-c"><div class="msg b wide">${h}</div></div>`;el.hidden=false;
     el.querySelector(".op-x").onclick=()=>{PANEL_TOKEN++;el.hidden=true;el.innerHTML="";document.querySelectorAll(".ob.sel").forEach(x=>x.classList.remove("sel"))};
     try{rellenarMeteo(el)}catch(e){}};
@@ -2848,6 +2852,26 @@ function activarCarrusel(app){
   pista.querySelectorAll("[data-nov]").forEach(b=>b.onclick=()=>{const x=window.__nov[+b.dataset.nov];if(!x)return;
     if(x.m&&x.t){state.orb=[{k:"home"},{k:"team",id:x.t.id},{k:"match",tid:x.t.id,fp:firma(x.m)}];render()}
     else if(x.jug){state.orb=[{k:"home"},{k:"jugador",tid:x.jug.tid,key:x.jug.k,n:x.jug.n}];render()}});
+}
+
+/* ---------- Sonidos de la interfaz (sintetizados, sin ficheros) ---------- */
+const SND={on:store.get("sonido",true),ctx:null,ult:0};
+function sonar(tipo){
+  if(!SND.on)return;
+  try{if(!SND.ctx)SND.ctx=new (window.AudioContext||window.webkitAudioContext)();const c=SND.ctx;if(c.state==="suspended")c.resume();
+    const t0=c.currentTime,out=c.createGain();out.gain.value=.5;out.connect(c.destination);
+    const tono=(f1,f2,dur,vol,tipoO="sine",ret=0)=>{const o=c.createOscillator(),g=c.createGain();o.type=tipoO;
+      o.frequency.setValueAtTime(f1,t0+ret);o.frequency.exponentialRampToValueAtTime(f2,t0+ret+dur);
+      g.gain.setValueAtTime(0.0001,t0+ret);g.gain.exponentialRampToValueAtTime(vol,t0+ret+.008);g.gain.exponentialRampToValueAtTime(0.0001,t0+ret+dur);
+      o.connect(g);g.connect(out);o.start(t0+ret);o.stop(t0+ret+dur+.02)};
+    if(tipo==="pop")tono(520,880,.07,.22);
+    else if(tipo==="abrir"){tono(420,1050,.18,.16);tono(630,1580,.14,.06,"sine",.03)}
+    else if(tipo==="volver"){tono(760,380,.14,.16)}
+    else if(tipo==="inicio"){tono(880,440,.1,.14);tono(660,330,.12,.1,"sine",.07)}
+    else if(tipo==="tic"){const n=performance.now();if(n-SND.ult<35)return;SND.ult=n;tono(2100,1700,.018,.06,"triangle")}
+    else if(tipo==="panel"){tono(660,660,.12,.07);tono(990,990,.16,.05,"sine",.06)}
+    else if(tipo==="ok"){tono(700,700,.08,.1);tono(1050,1050,.12,.08,"sine",.07)}
+  }catch(e){}
 }
 const ORB_GIRO={},JSTATS={};let subNodoJ=()=>"";
 /* ---------- Órbita: navegación en burbujas ----------
@@ -2985,12 +3009,15 @@ function renderOrbita(app){
   const bolas=[...app.querySelectorAll(".ob:not(.c)")],slot=(bs+10)/R,cabe=hs*slot<=2*Math.PI;
   const paso=cabe?2*Math.PI/Math.max(hs,1):slot,ini=cabe?0:-Math.PI+slot;
   const offMin=cabe?-1e9:(Math.PI-slot)-(hs-1)*slot,offMax=cabe?1e9:ini;
+  let ultSlot=null;
   const clave="orbgiro:"+JSON.stringify(n);let off=Math.min(offMax,Math.max(offMin,ORB_GIRO[clave]??ini));
   const colocar=()=>{bolas.forEach((b,i)=>{let th=off+i*paso;let fuera=false;
       if(!cabe){if(th<-Math.PI+slot*.45){th=-Math.PI+slot*.45;fuera=true}else if(th>Math.PI-slot*.45){th=Math.PI-slot*.45;fuera=true}}
-      b.style.setProperty("--dx",Math.round(Math.sin(th)*R)+"px");b.style.setProperty("--dy",Math.round(-Math.cos(th)*R)+"px");b.classList.toggle("fuera",fuera)});ORB_GIRO[clave]=off};
+      b.style.setProperty("--dx",Math.round(Math.sin(th)*R)+"px");b.style.setProperty("--dy",Math.round(-Math.cos(th)*R)+"px");b.classList.toggle("fuera",fuera)});ORB_GIRO[clave]=off;
+    const sl=Math.round(off/paso);if(ultSlot!==null&&sl!==ultSlot)sonar("tic");ultSlot=sl};
   colocar();requestAnimationFrame(()=>bolas.forEach(b=>b.classList.add("in")));
   const orbEl=$("#orb");let arr=null,movido=false;
+  orbEl.addEventListener("pointerdown",e=>{if(e.target.closest(".ob"))sonar("pop")});
   const ang=e=>{const r=orbEl.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))};
   orbEl.onpointerdown=e=>{arr={a:ang(e),x:e.clientX,y:e.clientY,o:off,t:Date.now(),v:0,la:ang(e)};movido=false};
   orbEl.onpointermove=e=>{if(!arr)return;if(!movido&&Math.hypot(e.clientX-arr.x,e.clientY-arr.y)<8)return;
@@ -3007,9 +3034,9 @@ function renderOrbita(app){
   if($("#tavisos"))$("#tavisos").onclick=()=>openTeamSettings(TEAM.get(n.id));
   if($("#oback"))$("#oback").onclick=()=>{state.orb.pop();renderOrbita(app)};
   {const cm=app.querySelector(".camino");if(cm)cm.scrollLeft=cm.scrollWidth}
-  if($("#bbAtras"))$("#bbAtras").onclick=()=>{VOLVIENDO=true;state.orb.pop();render()};
-  if($("#bbInicio"))$("#bbInicio").onclick=()=>{VOLVIENDO=true;state.orb=[{k:"home"}];render()};
-  app.querySelectorAll("[data-miga]").forEach(b=>b.onclick=()=>{state.orb=state.orb.slice(0,+b.dataset.miga+1);renderOrbita(app)});
+  if($("#bbAtras"))$("#bbAtras").onclick=()=>{sonar("volver");VOLVIENDO=true;state.orb.pop();render()};
+  if($("#bbInicio"))$("#bbInicio").onclick=()=>{sonar("inicio");VOLVIENDO=true;state.orb=[{k:"home"}];render()};
+  app.querySelectorAll("[data-miga]").forEach(b=>b.onclick=()=>{sonar("volver");state.orb=state.orb.slice(0,+b.dataset.miga+1);renderOrbita(app)});
   const ct=app.querySelector(".ob.c[data-todo]");if(ct)ct.onclick=()=>N.todo();
   if($("#oq"))$("#oq").onsubmit=e=>{e.preventDefault();const v=$("#oqi").value;$("#oqi").value="";$("#oqi").blur();preguntarOrb(v)};
   $("#opanel").onclick=clicPanel;
@@ -3018,7 +3045,7 @@ function renderOrbita(app){
   app.querySelectorAll("[data-ob]").forEach(b=>b.onclick=()=>{const x=N.h[+b.dataset.ob];
     if(x.ir){const tid=x.ir.id||x.ir.tid,t=tid&&TEAM.get(tid);
       // la burbuja crece hasta el centro antes de abrir su órbita
-      const ir=()=>{b.classList.add("crece");b.style.setProperty("--k",(cs/bs).toFixed(2));setTimeout(()=>{state.orb.push(x.ir);renderOrbita(app)},260)};
+      const ir=()=>{sonar("abrir");b.classList.add("crece");b.style.setProperty("--k",(cs/bs).toFixed(2));setTimeout(()=>{state.orb.push(x.ir);renderOrbita(app)},260)};
       if(t&&!GD[t.grupos[0]]){b.classList.add("cargando");loadGroup(t.grupos[0]).then(ir).catch(()=>{b.classList.remove("cargando");toast("No se han podido cargar los datos")})}else ir()}
     else if(x.fn){app.querySelectorAll(".ob.sel").forEach(o=>o.classList.remove("sel"));b.classList.add("sel");x.fn()}});
   app.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{const i0=b.dataset.pm.indexOf("|"),tid=b.dataset.pm.slice(0,i0),fp=b.dataset.pm.slice(i0+1);const top=state.orb[state.orb.length-1];
@@ -3030,7 +3057,7 @@ function volver(){VOLVIENDO=true;const p=state.pila.pop();if(p){state.view=p.vie
 window.atras=()=>{
   if(sheetAbierta()){closeSheet();return true}
   if(state.view!=="home"){volver();return true}
-  if(state.orb.length>1){state.orb.pop();render();return true}
+  if(state.orb.length>1){sonar("volver");state.orb.pop();render();return true}
   return false;
 };
 /* ---------- historia del club (Wikipedia) ---------- */
