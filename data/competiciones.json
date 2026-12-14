@@ -491,6 +491,13 @@
 },
 {
 "tipo": "Fútbol Sala",
+"codigo": "28983604",
+"nombre": "CAMPEONATO UNIVERSITARIO MASCULINO 2ª FASE FS ",
+"categoria": "Liga Universitaria Futbol Sala",
+"incluida": false
+},
+{
+"tipo": "Fútbol Sala",
 "codigo": "26738296",
 "nombre": "TROFEO COMUNIDAD SENIOR MASCULINO FS",
 "categoria": "SEGUNDA DIVISIÓN B DE FÚTBOL SALA",
