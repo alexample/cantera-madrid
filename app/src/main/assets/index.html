@@ -2751,6 +2751,13 @@ function clicPanel(e){
   const cr=e.target.closest("[data-crono]");if(cr){const m=buscarPartido(cr.dataset.crono);if(m)mostrarPanel(ic("reloj")+" Goles y cambios",()=>actaPartido(m).then(g=>g?cronoHTML(m,g):sinActaHTML(m)),{cargando:"Leyendo el acta…"});return}
   const pb=e.target.closest("[data-previa]");if(pb){const datos=pb.parentElement.querySelector(".pv-datos").value;mostrarPanel(ic("ia")+" Previa de la IA",()=>previaIA(datos).then(txt=>`<div>${fmtIA(txt)}</div><div class="small" style="opacity:.7;margin-top:6px">Texto de la IA a partir de los números de los dos equipos.</div>`),{cargando:"Preparando la previa…"});return}
   const pn=e.target.closest("[data-pron]");if(pn){const eq=TEAM.get(pn.dataset.pron);mostrarPanel(ic("ia")+" Pronóstico explicado",()=>previaIA(pronosticoTexto(eq),"pronostico").then(fmtIA),{cargando:"Preparando la explicación…"});return}
+  const da=e.target.closest("[data-divactas]");if(da){const n=ctxOrb();const gid=n.gid||(t&&t.grupos[0]);const d=GD[gid];if(!d)return;da.disabled=true;
+    const caja=da.closest(".small")?.parentElement||da.parentElement;
+    leerActasGrupo(d,(x,tot,f)=>{da.innerHTML=f?`${ic("persona")} Poniendo nombres…`:`${ic("hoja")} Actas ${x}/${tot}…`}).then(lista=>{DIVACTAS[gid]=statsActasGrupo(d,lista);
+      const blq=da.closest(".blq-c")||da.closest(".msg");const h=blq.innerHTML;
+      blq.innerHTML=h.replace(/<div class="small">Para las tarjetas[\s\S]*?<\/button>/,divActasHTML(d,DIVACTAS[gid]));
+      // si la respuesta era una pregunta concreta (tarjetas, porteros…), se repite ya con las actas
+      const tit=$("#opanel .op-cab b");const q=tit?tit.textContent.trim():"";if(q&&n.k==="div"&&!/datos de la liga/i.test(q))preguntarOrb(q)}).catch(()=>{da.disabled=false;da.textContent="No se han podido leer. Reintentar"});return}
   const dv=e.target.closest("[data-div]");if(dv){irNodo({k:"div",gid:dv.dataset.div});return}
   const vr=e.target.closest("[data-ver]");if(vr){irNodo({k:"team",id:vr.dataset.ver});return}
   const o=e.target.closest("[data-open]");if(o){follow(o.dataset.open);irNodo({k:"team",id:o.dataset.open});return}
