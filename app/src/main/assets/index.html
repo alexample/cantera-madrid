@@ -617,7 +617,7 @@ html[data-theme="minimal"] #sheet a{color:#fff;text-decoration:underline}
 
 /* Cabecera de la órbita: camino de mini burbujas + título grande */
 header.orbtop{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:16px}
-.camino{display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px 0}
+.camino{display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;margin:0 -6px 10px;padding:5px 6px}
 .camino::-webkit-scrollbar{display:none}
 .cam{display:flex;align-items:center;gap:6px;flex:none;background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer}
 .cam-b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);overflow:hidden;flex:none}
@@ -2889,7 +2889,7 @@ function renderOrbita(app){
   const icoNodo=x=>{const tt=TEAM.get(x.id||x.tid);if(x.k==="team"&&tt)return crest(tt,22);
     return ic({home:"casa",teams:"escudo",jugs:"persona",divs:"copa",div:"copa",buscar:"lupa",res:"lupa",jugador:"persona"}[x.k]||(x.k==="match"?"flag":"balon"))};
   const subNodo=x=>{if(x.k==="div"){const g=grupo(x.gid);return g?`${g.grupo} · ${CATN[g.cat]||""}${g.fem?" fem.":""}`:""}
-    if(x.k==="team"){const tt=TEAM.get(x.id);const p=tt&&posDe(tt);return tt?`${CATN[tt.cat]||""}${p?` · ${p.pos}º con ${p.pts} pts`:""}`:""}
+    if(x.k==="team"){const tt=TEAM.get(x.id);const p=tt&&posDe(tt);return tt?`${etiqueta(tt)?tt.name+" · ":""}${CATN[tt.cat]||""}${p?` · ${p.pos}º con ${p.pts} pts`:""}`:""}
     if(x.k==="match"){const tt=TEAM.get(x.tid);return tt?cortoEq(tt):""}
     if(x.k==="jugador"){const tt=TEAM.get(x.tid);return tt?cortoEq(tt):""}return ""};
   const migas=state.orb.map((x,i)=>{const ult=i===state.orb.length-1;
