@@ -327,6 +327,12 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return "{}"; }
         }
 
+        /** Últimas notificaciones enviadas (las guarda Avisos). */
+        @JavascriptInterface
+        public String avisosRecientes() {
+            return getSharedPreferences(Avisos.PREFS, Context.MODE_PRIVATE).getString("recientes", "[]");
+        }
+
         /** Comparte un fichero de texto (los equipos que sigues) con WhatsApp, correo, Drive… */
         @JavascriptInterface
         public void compartirFichero(String nombre, String contenido, String texto) {

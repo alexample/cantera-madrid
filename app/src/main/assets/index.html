@@ -633,6 +633,30 @@ header.orbtop{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:1
 .gearb{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;display:grid;place-items:center;flex:none}
 .gearb svg{width:20px;height:20px}
 html[data-theme="minimal"] .cam-b,html[data-theme="minimal"] .gearb{border-color:#fff}
+
+.carru{margin:8px -12px 6px}
+.carru-pista{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px 2px;scrollbar-width:none;scroll-padding:0 12px}
+.carru-pista::-webkit-scrollbar{display:none}
+.carru-c{flex:0 0 calc(100% - 34px);scroll-snap-align:start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.carru-top{display:flex;align-items:center;justify-content:space-between}
+.carru-tag{font-size:12px;font-weight:650;padding:3px 10px;border-radius:20px;background:var(--chalk);color:var(--ink)}
+.carru-cu{font-size:12px;color:var(--muted)}
+.carru-fila{display:flex;align-items:center;gap:12px}
+.carru-fila .grow{min-width:0}
+.carru-fila b{display:block;font-size:17px;font-weight:650;letter-spacing:-.015em;line-height:1.2}
+.carru-fila .small{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carru-esc{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;background:#fff}
+.carru-esc .ico{width:22px;height:22px;color:var(--ink)}
+.carru-esc .crest{border:none!important}
+.carru-c.prox .carru-tag{background:var(--accent);color:#fff}
+.carru-c.vivo{border-color:var(--loss)}.carru-c.vivo .carru-tag{background:var(--loss);color:#fff;animation:latido 1.6s ease-in-out infinite}
+@keyframes latido{50%{opacity:.6}}
+.carru-c.rW .carru-tag{background:var(--win);color:var(--card)}.carru-c.rL .carru-tag{background:transparent;border:1px solid var(--loss);color:var(--loss)}
+.carru-c.aviso .carru-tag{background:var(--pitch2);color:var(--card)}
+.carru-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.carru-dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s,background .3s;cursor:pointer}
+.carru-dots i.on{width:18px;background:var(--ink)}
+@media (prefers-reduced-motion:reduce){.carru-c.vivo .carru-tag{animation:none}}
 /* ===== Tiza: pino profundo, tiza y un solo acento latón. Una familia (DM Sans), jerarquía por tamaño y peso, sin sombras ===== */
 @font-face{font-family:"DM Sans";src:url("fonts/dmsans.ttf") format("truetype");font-weight:100 1000;font-display:swap}
 html[data-theme="tiza"]{--bg:#F3F5F2;--card:#FFFFFF;--ink:#1E3A30;--muted:#6E7D75;--line:#DCE3DE;--pitch:#1E3A30;--pitch2:#1E3A30;--chalk:#EAEFEB;--accent:#B8892B;--win:#1E3A30;--draw:#A3AEA7;--loss:#9A4A3A;--bubble:#EAEFEB;--radius:14px;color-scheme:light}
@@ -2790,6 +2814,41 @@ function jugadorPanel(nodo){const eq=TEAM.get(nodo.tid);if(!eq)return Promise.re
     return p?fichaJugadorHTML(eq,p,lista.length):`<b>${esc(completo(nodo.n||""))}</b><div class="small">Todavía no tengo actas suyas en este móvil.</div>`});
 }
 
+
+/* ---------- Carrusel de inicio: en juego, últimos avisos, próximos partidos, resultados y jugadores ---------- */
+function novedades(followed){
+  const L=[],ahora=Date.now();
+  for(const t of followed){const ms=teamMatches(t);
+    for(const m of ms){const v=enJuego(t,m);if(v)L.push({o:0,ts:0,tag:"En juego",cls:"vivo",t,m,tit:`${cortoEq(t)} · ${v.txt}`,sub:`${m.home===t.id?"En casa":"Fuera"} contra ${rivalOf(m,t.id).n}`})}
+    const nm=nextMatch(t);if(nm&&nm.date&&!enJuego(t,nm)){const d=(nm.date-TODAY)/864e5;if(d<=8)L.push({o:2,ts:+nm.date+(parseInt(nm.time)||0)*36e5,tag:"Próximo",cls:"prox",t,m:nm,tit:`${cortoEq(t)} · ${diaCorto(nm)}${nm.time?" "+nm.time:""}`,sub:`${nm.home===t.id?"En casa":"Fuera"} contra ${rivalOf(nm,t.id).n}`})}
+    const lm=lastMatch(t);if(lm&&lm.date&&(TODAY-lm.date)/864e5<=6){const o=outcome(lm,t.id);L.push({o:3,ts:-lm.date,tag:{W:"Victoria",D:"Empate",L:"Derrota"}[o],cls:"r"+o,t,m:lm,tit:`${cortoEq(t)} ${lm.hg}–${lm.ag}`,sub:`${lm.home===t.id?"En casa":"Fuera"} contra ${rivalOf(lm,t.id).n} · ${diaCorto(lm)}`})}
+  }
+  let av=[];try{av=JSON.parse(ANDROID&&AndroidApp.avisosRecientes?AndroidApp.avisosRecientes():"[]")}catch(e){}
+  av.filter(a=>ahora-a.ts<48*36e5).slice(0,5).forEach(a=>L.push({o:1,ts:-a.ts,tag:"Aviso",cls:"aviso",tit:a.t,sub:(a.x||"").split("\n")[0],cuando:rel2(a.ts)}));
+  for(const j of state.jugs){if(!j.st||!j.st.conv)continue;const eq=TEAM.get(j.tid);L.push({o:4,ts:0,tag:"Jugador",cls:"jug",t:eq,jug:j,tit:completo(j.n),sub:`${j.st.conv} convocatorias · ${j.st.tit} de titular · ${j.st.gol} gol${j.st.gol===1?"":"es"}`})}
+  return L.sort((a,b)=>a.o-b.o||a.ts-b.ts).slice(0,14);
+}
+function rel2(ts){const m=Math.round((Date.now()-ts)/6e4);return m<60?`hace ${Math.max(1,m)} min`:m<1440?`hace ${Math.round(m/60)} h`:"ayer"}
+function carruselHTML(followed){
+  const L=novedades(followed);if(!L.length)return "";window.__nov=L;
+  return `<section class="carru" aria-label="Novedades"><div class="carru-pista" id="carru">${L.map((x,i)=>`<button class="carru-c ${x.cls}" data-nov="${i}">
+    <span class="carru-top"><span class="carru-tag">${esc(x.tag)}</span>${x.cuando?`<span class="carru-cu">${esc(x.cuando)}</span>`:""}</span>
+    <span class="carru-fila">${x.t?`<span class="carru-esc">${crest(x.t,40)}</span>`:`<span class="carru-esc">${ic(x.cls==="aviso"?"campana":"balon")}</span>`}<span class="grow"><b>${esc(x.tit)}</b><span class="small">${esc(x.sub||"")}</span></span></span></button>`).join("")}</div>
+    <div class="carru-dots">${L.map((_,i)=>`<i data-dot="${i}"${i?"":' class="on"'}></i>`).join("")}</div></section>`;
+}
+let CARRU_T=null;
+function activarCarrusel(app){
+  const pista=app.querySelector("#carru");clearInterval(CARRU_T);if(!pista)return;
+  const cards=[...pista.children],dots=[...app.querySelectorAll(".carru-dots i")];let idx=0,pausa=0;
+  const ir=i=>{idx=(i+cards.length)%cards.length;pista.scrollTo({left:cards[idx].offsetLeft-pista.offsetLeft,behavior:"smooth"})};
+  pista.addEventListener("scroll",()=>{const w=cards[0].offsetWidth+10;const i=Math.round(pista.scrollLeft/w);if(i!==idx&&cards[i]){idx=i}dots.forEach((d,k)=>d.classList.toggle("on",k===idx))},{passive:true});
+  ["touchstart","pointerdown"].forEach(ev=>pista.addEventListener(ev,()=>{pausa=Date.now()},{passive:true}));
+  dots.forEach((d,k)=>d.onclick=()=>{pausa=Date.now();ir(k)});
+  CARRU_T=setInterval(()=>{if(!document.body.contains(pista)){clearInterval(CARRU_T);return}if(Date.now()-pausa<8000||document.hidden)return;ir(idx+1)},4500);
+  pista.querySelectorAll("[data-nov]").forEach(b=>b.onclick=()=>{const x=window.__nov[+b.dataset.nov];if(!x)return;
+    if(x.m&&x.t){state.orb=[{k:"home"},{k:"team",id:x.t.id},{k:"match",tid:x.t.id,fp:firma(x.m)}];render()}
+    else if(x.jug){state.orb=[{k:"home"},{k:"jugador",tid:x.jug.tid,key:x.jug.k,n:x.jug.n}];render()}});
+}
 const ORB_GIRO={},JSTATS={};let subNodoJ=()=>"";
 /* ---------- Órbita: navegación en burbujas ----------
    Inicio → equipo → partido. Cada burbuja con más dentro pasa al centro; las demás abren su detalle. */
@@ -2914,7 +2973,7 @@ function renderOrbita(app){
       ${N.h.map((x,i)=>{const dx=0,dy=0;
         return `<button class="ob${bs<=80?" peq":""}${x.ir?" nodo":""}${x.hot?" hot":""}" data-ob="${i}" style="width:${bs}px;height:${bs}px;--dx:${dx}px;--dy:${dy}px;--d:${i*35}ms;${x.col?`--eq:${x.col}`:""}">${ib(x)}<span class="ob-t">${esc(x.t)}</span>${x.v?`<span class="ob-v${x.o?" o-"+x.o:""}">${esc(x.v)}</span>`:""}</button>`}).join("")}
     </div>
-    ${state.orb.length===1&&prox.length?`<div class="section-t">Próximos partidos</div><div class="orb-prox">${prox.map(({t,m})=>`<button class="divrow" data-pm="${t.id}|${esc(firma(m))}"><span class="divrow-i">${crest(t,28)}</span><span class="grow"><b>${esc(cortoEq(t))} · ${esc(diaCorto(m))}${m.time?" "+esc(m.time):""}</b><span class="small">${m.home===t.id?"En casa":"Fuera"} contra ${esc(rivalOf(m,t.id).n)}</span></span><span class="divrow-f">›</span></button>`).join("")}</div>`:""}
+    ${state.orb.length===1?carruselHTML(followed):""}
     ${state.orb.length===1&&!followed.length?`<div class="small" style="text-align:center;margin:8px 16px">Toca «Seguir equipo» para añadir el primero.</div>`:""}
     ${N.entrada?`<form class="inp orb-q" id="oq"><input id="oqi" placeholder="${esc(N.entrada)}" autocomplete="off" enterkeyhint="send"><button aria-label="Preguntar">${icons.send}</button></form>`:""}
     <section class="opanel" id="opanel" hidden></section>
@@ -2944,6 +3003,7 @@ function renderOrbita(app){
   orbEl.onpointerup=soltar;orbEl.onpointercancel=soltar;
   orbEl.addEventListener("click",e=>{if(movido){e.stopPropagation();e.preventDefault();movido=false}},true);
   if($("#gear"))$("#gear").onclick=openSettings;
+  activarCarrusel(app);
   if($("#tavisos"))$("#tavisos").onclick=()=>openTeamSettings(TEAM.get(n.id));
   if($("#oback"))$("#oback").onclick=()=>{state.orb.pop();renderOrbita(app)};
   {const cm=app.querySelector(".camino");if(cm)cm.scrollLeft=cm.scrollWidth}

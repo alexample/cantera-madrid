@@ -240,6 +240,22 @@ public class Avisos extends Worker {
                 .setAutoCancel(true);
         if (accion != null) b.addAction(accion);
         try { NotificationManagerCompat.from(c).notify(n, b.build()); } catch (SecurityException ignored) { }
+        guardarReciente(c, canal, titulo, texto);
+    }
+
+    /** Últimas notificaciones (para el carrusel de inicio de la app): máximo 25, de los últimos 7 días. */
+    static synchronized void guardarReciente(Context c, String canal, String titulo, String texto) {
+        try {
+            SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray a = new JSONArray(p.getString("recientes", "[]")), b = new JSONArray();
+            long ahora = System.currentTimeMillis();
+            b.put(new JSONObject().put("c", canal).put("t", titulo).put("x", texto).put("ts", ahora));
+            for (int i = 0; i < a.length() && b.length() < 25; i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o != null && ahora - o.optLong("ts") < 7L * 86400000L) b.put(o);
+            }
+            p.edit().putString("recientes", b.toString()).apply();
+        } catch (Exception ignored) { }
     }
 
     private static void notificarResultado(Context c, String id, String nombre, JSONArray m) {
