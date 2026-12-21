@@ -657,6 +657,25 @@ html[data-theme="minimal"] .cam-b,html[data-theme="minimal"] .gearb{border-color
 .carru-dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s,background .3s;cursor:pointer}
 .carru-dots i.on{width:18px;background:var(--ink)}
 @media (prefers-reduced-motion:reduce){.carru-c.vivo .carru-tag{animation:none}}
+
+.carru-c{min-width:0;overflow:hidden}
+.carru-fila b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.carru-n{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.carru-n b{color:var(--ink)}
+.vivo-cons{text-align:center;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.vivo-big{display:block;font-size:44px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.conf{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:650;padding:3px 10px;border-radius:20px}
+.conf .ico{width:14px;height:14px}
+.conf-alta{background:var(--pitch2);color:var(--card)}.conf-media{background:var(--chalk);color:var(--ink)}.conf-baja{border:1px dashed var(--muted);color:var(--muted)}
+.vivo-ed{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.vivo-eq{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vivo-eq>span:first-child{flex:1 1 0;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vivo-p{padding:0 2px}
+.vivo-n{display:flex;align-items:center;gap:10px;flex:none}
+.vivo-n b{font-size:28px;font-weight:700;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.vivo-n button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;line-height:1}
+.vivo-n button:active{transform:scale(.92)}
+.vivo-geo{margin-top:10px;display:flex;gap:6px;align-items:center}.vivo-geo .ico{width:16px;height:16px}
+.vivo-nota{margin-top:10px;opacity:.75}
 /* ===== Tiza: pino profundo, tiza y un solo acento latón. Una familia (DM Sans), jerarquía por tamaño y peso, sin sombras ===== */
 @font-face{font-family:"DM Sans";src:url("fonts/dmsans.ttf") format("truetype");font-weight:100 1000;font-display:swap}
 html[data-theme="tiza"]{--bg:#F3F5F2;--card:#FFFFFF;--ink:#1E3A30;--muted:#6E7D75;--line:#DCE3DE;--pitch:#1E3A30;--pitch2:#1E3A30;--chalk:#EAEFEB;--accent:#B8892B;--win:#1E3A30;--draw:#A3AEA7;--loss:#9A4A3A;--bubble:#EAEFEB;--radius:14px;color-scheme:light}
@@ -903,6 +922,7 @@ const IC={
   fuera:'<path d="M14 4.5h5.5V10M19.5 4.5L11 13"/><path d="M17 13.5v5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h5"/>',
   balon:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3 2.2-1.1 3.6h-3.8L9 10.4z" fill="currentColor" stroke="none"/><path d="M12 8.2V3.5M15 10.4l4.4-1.5M13.9 14l2.8 3.8M10.1 14l-2.8 3.8M9 10.4L4.6 8.9"/>',
   cambio:'<path d="M5 9h12.5l-3-3M19 15H6.5l3 3"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   aviso:'<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>',
   campana:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/>',
   silencio:'<path d="M6 16.5V11a6 6 0 0 1 9.4-4.9M18 11v5.5l1.5 2H8"/><path d="M10 21h4M4 4l16 16"/>',
@@ -2823,7 +2843,7 @@ function jugadorPanel(nodo){const eq=TEAM.get(nodo.tid);if(!eq)return Promise.re
 function novedades(followed){
   const L=[],ahora=Date.now();
   for(const t of followed){const ms=teamMatches(t);
-    for(const m of ms){const v=enJuego(t,m);if(v)L.push({o:0,ts:0,tag:"En juego",cls:"vivo",t,m,tit:`${cortoEq(t)} · ${v.txt}`,sub:`${m.home===t.id?"En casa":"Fuera"} contra ${rivalOf(m,t.id).n}`})}
+    for(const m of ms){const v=enJuego(t,m);if(v){const vv=vivoDe(m);if(!VIVO[m.gid])cargarVivo(m.gid);L.push({o:0,ts:0,tag:"En juego",cls:"vivo",t,m,tit:`${cortoEq(t)}${vv?` ${m.home===t.id?vv.gl+"–"+vv.gv:vv.gv+"–"+vv.gl}`:""} · ${v.txt}`,sub:`${m.home===t.id?"En casa":"Fuera"} contra ${rivalOf(m,t.id).n}${vv?` · marcador de los padres (${{alta:"confianza alta",media:"confianza media",baja:"sin confirmar"}[vv.confianza]})`:" · toca para dar el marcador"}`})}}
     const nm=nextMatch(t);if(nm&&nm.date&&!enJuego(t,nm)){const d=(nm.date-TODAY)/864e5;if(d<=8)L.push({o:2,ts:+nm.date+(parseInt(nm.time)||0)*36e5,tag:"Próximo",cls:"prox",t,m:nm,tit:`${cortoEq(t)} · ${diaCorto(nm)}${nm.time?" "+nm.time:""}`,sub:`${nm.home===t.id?"En casa":"Fuera"} contra ${rivalOf(nm,t.id).n}`})}
     const lm=lastMatch(t);if(lm&&lm.date&&(TODAY-lm.date)/864e5<=6){const o=outcome(lm,t.id);L.push({o:3,ts:-lm.date,tag:{W:"Victoria",D:"Empate",L:"Derrota"}[o],cls:"r"+o,t,m:lm,tit:`${cortoEq(t)} ${lm.hg}–${lm.ag}`,sub:`${lm.home===t.id?"En casa":"Fuera"} contra ${rivalOf(lm,t.id).n} · ${diaCorto(lm)}`})}
   }
@@ -2838,14 +2858,14 @@ function carruselHTML(followed){
   return `<section class="carru" aria-label="Novedades"><div class="carru-pista" id="carru">${L.map((x,i)=>`<button class="carru-c ${x.cls}" data-nov="${i}">
     <span class="carru-top"><span class="carru-tag">${esc(x.tag)}</span>${x.cuando?`<span class="carru-cu">${esc(x.cuando)}</span>`:""}</span>
     <span class="carru-fila">${x.t?`<span class="carru-esc">${crest(x.t,40)}</span>`:`<span class="carru-esc">${ic(x.cls==="aviso"?"campana":"balon")}</span>`}<span class="grow"><b>${esc(x.tit)}</b><span class="small">${esc(x.sub||"")}</span></span></span></button>`).join("")}</div>
-    <div class="carru-dots">${L.map((_,i)=>`<i data-dot="${i}"${i?"":' class="on"'}></i>`).join("")}</div></section>`;
+    <div class="carru-dots">${L.length>7?`<span class="carru-n"><b id="carruI">1</b> / ${L.length}</span>`:L.map((_,i)=>`<i data-dot="${i}"${i?"":' class="on"'}></i>`).join("")}</div></section>`;
 }
 let CARRU_T=null;
 function activarCarrusel(app){
   const pista=app.querySelector("#carru");clearInterval(CARRU_T);if(!pista)return;
   const cards=[...pista.children],dots=[...app.querySelectorAll(".carru-dots i")];let idx=0,pausa=0;
   const ir=i=>{idx=(i+cards.length)%cards.length;pista.scrollTo({left:cards[idx].offsetLeft-pista.offsetLeft,behavior:"smooth"})};
-  pista.addEventListener("scroll",()=>{const w=cards[0].offsetWidth+10;const i=Math.round(pista.scrollLeft/w);if(i!==idx&&cards[i]){idx=i}dots.forEach((d,k)=>d.classList.toggle("on",k===idx))},{passive:true});
+  pista.addEventListener("scroll",()=>{const w=cards[0].offsetWidth+10;const i=Math.round(pista.scrollLeft/w);if(i!==idx&&cards[i]){idx=i}dots.forEach((d,k)=>d.classList.toggle("on",k===idx));const ci=app.querySelector("#carruI");if(ci)ci.textContent=idx+1},{passive:true});
   ["touchstart","pointerdown"].forEach(ev=>pista.addEventListener(ev,()=>{pausa=Date.now()},{passive:true}));
   dots.forEach((d,k)=>d.onclick=()=>{pausa=Date.now();ir(k)});
   CARRU_T=setInterval(()=>{if(!document.body.contains(pista)){clearInterval(CARRU_T);return}if(Date.now()-pausa<8000||document.hidden)return;ir(idx+1)},4500);
@@ -2872,6 +2892,51 @@ function sonar(tipo){
     else if(tipo==="panel"){tono(660,660,.12,.07);tono(990,990,.16,.05,"sine",.06)}
     else if(tipo==="ok"){tono(700,700,.08,.1);tono(1050,1050,.12,.08,"sine",.07)}
   }catch(e){}
+}
+
+/* ---------- Marcador en directo de los padres ---------- */
+const VIVO_URL="https://dondeloechan-ia.alexample.workers.dev/cantera-vivo";
+const VIVO={},MIVIVO=store.get("mivivo",{});
+const claveVivo=m=>`${m.gid}|${m.j||0}|${m.home}`;
+const dispId=()=>{let d=store.get("disp","");if(!/^[a-z0-9]{20}$/.test(d)){d=Array.from(crypto.getRandomValues(new Uint8Array(20)),x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join("");store.set("disp",d)}return d};
+// Se puede aportar desde 15' antes del inicio hasta una hora después del final previsto
+function ventanaVivo(t,m){if(!m||m.played||!m.date||!/^\d{1,2}:\d{2}/.test(m.time||""))return false;const[h,mi]=m.time.split(":").map(Number);const ini=new Date(m.date);ini.setHours(h,mi,0,0);
+  const fin=2*parteDe(t&&t.cat,m.gid)+descansoDe(t&&t.cat);const min=(Date.now()-ini)/6e4;return min>-15&&min<fin+60}
+async function cargarVivo(gid,forzar){const c=VIVO[gid];if(!forzar&&c&&Date.now()-c.ts<45e3)return c.d;
+  try{const r=await fetchT(`${VIVO_URL}?gid=${gid}`,{},8000);const d=(await r.json()).vivo||{};VIVO[gid]={d,ts:Date.now()};return d}catch(e){return c?c.d:{}}}
+const vivoDe=m=>((VIVO[m.gid]||{}).d||{})[claveVivo(m)]||null;
+function confHTML(v){if(!v)return "";const txt={alta:"Confianza alta",media:"Confianza media",baja:"Sin confirmar"}[v.confianza];
+  return `<span class="conf conf-${v.confianza}">${ic(v.confianza==="baja"?"aviso":"check")} ${txt}</span> <span class="small">${v.n} ${v.n===1?"móvil":"móviles"}${v.cerca?` · ${v.cerca} en el campo`:""}${v.discrepan?` · ${v.discrepan} no coincide${v.discrepan>1?"n":""}`:""} · ${rel2(v.ts)}</span>`}
+async function panelVivo(t,m){
+  await cargarVivo(m.gid,true);const v=vivoDe(m),c=CAMPOS[m.campo],k=claveVivo(m),mio=MIVIVO[k];
+  const ini=mio?{gl:mio.gl,gv:mio.gv}:v?{gl:v.gl,gv:v.gv}:{gl:0,gv:0};
+  return `<div class="vivo-p" data-vk="${esc(k)}">
+    <div class="vivo-cons">${v?`<b class="vivo-big">${v.gl}–${v.gv}</b><div>${confHTML(v)}</div>`:`<div class="small">Todavía nadie ha dado el marcador de este partido. Si estás en el campo, sé el primero.</div>`}</div>
+    <div class="vivo-ed">
+      <div class="vivo-eq"><span>${esc(m.homeN)}</span><span class="vivo-n"><button data-vd="gl" data-d="-1" aria-label="Quitar gol local">−</button><b id="vgl">${ini.gl}</b><button data-vd="gl" data-d="1" aria-label="Sumar gol local">+</button></span></div>
+      <div class="vivo-eq"><span>${esc(m.awayN)}</span><span class="vivo-n"><button data-vd="gv" data-d="-1" aria-label="Quitar gol visitante">−</button><b id="vgv">${ini.gv}</b><button data-vd="gv" data-d="1" aria-label="Sumar gol visitante">+</button></span></div>
+    </div>
+    <div class="small vivo-geo" id="vgeo">${c&&c.ll?"Comprobando si estás en el campo…":"Este campo no tiene ubicación: tu marcador contará como «sin confirmar»."}</div>
+    <button class="btn" id="vEnviar" style="width:100%;margin-top:10px">Enviar marcador</button>
+    <div class="small vivo-nota">Solo se puede cambiar de gol en gol y una vez por minuto. Pesa más el marcador de quien está en el campo y el que coincide con otros padres. Es provisional: el resultado oficial lo publica la federación.</div></div>`;
+}
+function activarVivo(t,m){
+  const el=$("#opanel .vivo-p");if(!el)return;const k=claveVivo(m),c=CAMPOS[m.campo];let cerca=false;
+  const mio=MIVIVO[k];
+  el.querySelectorAll("[data-vd]").forEach(b=>b.onclick=()=>{const id="#v"+b.dataset.vd,n=Math.max(0,Math.min(25,+$(id).textContent+ +b.dataset.d));
+    if(mio){const o={gl:+$("#vgl").textContent,gv:+$("#vgv").textContent};o[b.dataset.vd]=n;if(Math.abs(o.gl-mio.gl)+Math.abs(o.gv-mio.gv)>1){toast("Solo puedes cambiar un gol respecto a tu último envío");return}}
+    $(id).textContent=n;sonar("tic")});
+  if(c&&c.ll)miPosicion().then(p=>{const d=km([p.latitude,p.longitude],c.ll);cerca=d!=null&&d<=.5;const g=$("#vgeo");if(g)g.innerHTML=cerca?`${ic("check")} Estás en el campo: tu marcador cuenta como verificado.`:`Estás a ${d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"} del campo: tu marcador contará como «sin confirmar».`})
+    .catch(()=>{const g=$("#vgeo");if(g)g.textContent="Sin permiso de ubicación: tu marcador contará como «sin confirmar»."});
+  $("#vEnviar").onclick=async()=>{const gl=+$("#vgl").textContent,gv=+$("#vgv").textContent,b=$("#vEnviar");b.disabled=true;b.textContent="Enviando…";
+    const min=(()=>{const[h,mi]=(m.time||"0:0").split(":").map(Number);const ini=new Date(m.date);ini.setHours(h,mi,0,0);return Math.max(0,Math.round((Date.now()-ini)/6e4))})();
+    try{const r=await fetchT(VIVO_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({clave:k,gid:String(m.gid),disp:dispId(),gl,gv,minuto:min,cerca})},10000);const d=await r.json();
+      if(!r.ok||d.error){toast(d.error||"No se ha podido enviar");b.disabled=false;b.textContent="Enviar marcador";return}
+      MIVIVO[k]={gl,gv,ts:Date.now()};store.set("mivivo",MIVIVO);sonar("ok");toast("Marcador enviado. ¡Gracias!");
+      VIVO[m.gid]=VIVO[m.gid]||{d:{},ts:0};if(d.consenso)VIVO[m.gid].d[k]=d.consenso;
+      const cs=el.querySelector(".vivo-cons");if(cs&&d.consenso)cs.innerHTML=`<b class="vivo-big">${d.consenso.gl}–${d.consenso.gv}</b><div>${confHTML(d.consenso)}</div>`;
+      b.textContent="Enviado";setTimeout(()=>{b.disabled=false;b.textContent="Enviar marcador"},60e3)}
+    catch(e){toast("Sin conexión. Inténtalo otra vez.");b.disabled=false;b.textContent="Enviar marcador"}};
 }
 const ORB_GIRO={},JSTATS={};let subNodoJ=()=>"";
 /* ---------- Órbita: navegación en burbujas ----------
@@ -2946,7 +3011,9 @@ function nodoOrb(n){
       H.push({t:`Tabla J${m.j}`,i:"tabla",fn:()=>mostrarPanel(`Clasificación tras la jornada ${m.j}`,()=>{const d=GD[m.gid]||teamGroup(t);return tableHTML(tablaHasta(d,m.j),t.id,rivalOf(m,t.id).id)})});
       if(m.acta)H.push({t:"Acta",i:"doc",fn:()=>abrirFuera(urlActaRFFM(m))});
     }else{
-      H.push({t:"Previa",i:"ia",hot:true,fn:()=>preguntarOrb("Previa")});
+      if(ventanaVivo(t,m)){H.push({t:"Marcador en vivo",i:"balon",hot:true,fn:()=>mostrarPanel(ic("balon")+" Marcador en directo",()=>panelVivo(t,m).then(h=>{setTimeout(()=>activarVivo(t,m),30);return h}))});
+        if(!VIVO[m.gid]||Date.now()-VIVO[m.gid].ts>45e3)cargarVivo(m.gid).then(()=>{if(state.orb[state.orb.length-1]===n)render()})}
+      H.push({t:"Previa",i:"ia",hot:!ventanaVivo(t,m),fn:()=>preguntarOrb("Previa")});
       H.push({t:"Tiempo",i:"nube",fn:()=>preguntarOrb("¿Qué tiempo hará?")});
       if(c)H.push({t:"Cómo llegar",i:"ruta",fn:()=>abrirFuera(navUrl(c))});
       H.push({t:"Ficha",i:"hoja",fn:()=>mostrarPanel(`J${m.j??"?"} · ${esc(m.homeN)} – ${esc(m.awayN)}`,()=>fichaProxMsgs(t,m).map(x=>x.h).join(""))});
@@ -2954,9 +3021,10 @@ function nodoOrb(n){
       if(ida)H.push({t:"Ida",v:`${ida.hg}–${ida.ag}`,o:outcome(ida,t.id),i:"vs",ir:{k:"match",tid:t.id,fp:firma(ida)}});
     }
     if(rt)H.push({t:cortoEq(rt),img:crest(rt,30),v:(posDe(rt)||{}).pos?posDe(rt).pos+"º":"",ir:{k:"team",id:rt.id}});
-    const res=m.played?`${m.hg}–${m.ag}`:(m.time||"");
+    const vv=!m.played&&ventanaVivo(t,m)?vivoDe(m):null,ej=!m.played&&enJuego(t,m);
+    const res=m.played?`${m.hg}–${m.ag}`:vv?`${vv.gl}–${vv.gv}`:(m.time||"");
     const pie=`<div class="orb-prox"><div class="divrow" style="cursor:default"><span class="divrow-i">${ic(casa?"casa":"fuera")}</span><span class="grow"><b>${m.date?esc(fdate(m.date)):"Fecha por confirmar"}${m.time?" · "+esc(m.time):""}</b><span class="small">${esc(m.homeN)} – ${esc(m.awayN)}${c?" · "+esc(c.name||""):""}</span></span></div></div>`;
-    return {pie,c:{t:`J${m.j??"?"} · ${m.played?{W:"Victoria",D:"Empate",L:"Derrota"}[outcome(m,t.id)]:diaCorto(m)}`,big:res,s:`${casa?"en casa":"fuera"} · ${cortoEq(rt||{name:riv.n})}`,i:m.played?"flag":"cal"},h:H,todo:()=>mostrarPanel(m.played?`J${m.j} · ${esc(m.homeN)} ${m.hg}–${m.ag} ${esc(m.awayN)}`:`J${m.j??"?"} · ${esc(m.homeN)} – ${esc(m.awayN)}`,()=>(m.played?fichaPartidoMsgs(t,m):fichaProxMsgs(t,m)).map(x=>x.h).join(""))};
+    return {pie,c:{t:`J${m.j??"?"} · ${m.played?{W:"Victoria",D:"Empate",L:"Derrota"}[outcome(m,t.id)]:ej?ej.corto:diaCorto(m)}`,big:res,s:vv?`padres · ${{alta:"confianza alta",media:"confianza media",baja:"sin confirmar"}[vv.confianza]}`:`${casa?"en casa":"fuera"} · ${cortoEq(rt||{name:riv.n})}`,i:m.played?"flag":"cal"},h:H,todo:()=>mostrarPanel(m.played?`J${m.j} · ${esc(m.homeN)} ${m.hg}–${m.ag} ${esc(m.awayN)}`:`J${m.j??"?"} · ${esc(m.homeN)} – ${esc(m.awayN)}`,()=>(m.played?fichaPartidoMsgs(t,m):fichaProxMsgs(t,m)).map(x=>x.h).join(""))};
   }
   return {c:{t:"—"},h:[]};
 }
@@ -2984,7 +3052,10 @@ function renderOrbita(app){
   const migas=state.orb.map((x,i)=>{const ult=i===state.orb.length-1;
     return `${i?'<span class="cam-l" aria-hidden="true"></span>':""}<button class="cam${ult?" on":""}" ${ult?'aria-current="page"':`data-miga="${i}"`} aria-label="${esc(tituloNodo(x))}"><span class="cam-b">${icoNodo(x)}</span>${ult?"":`<span class="cam-t">${esc(tituloNodo(x))}</span>`}</button>`}).join("");
 
-  const W=Math.min(window.innerWidth-24,420),hs=N.h.length,bs=hs<=6?88:hs<=9?80:78,cs=Math.round(W*(hs>9?.32:.36)),R=W/2-bs/2-4;
+  const W=Math.min(window.innerWidth-24,420),hs=N.h.length;
+  const libre=window.innerHeight-(state.orb.length>1?190:150)-(state.orb.length===1?210:(N.entrada?150:110));
+  const H=Math.round(Math.max(W,Math.min(libre,W*1.42)));
+  const extra=Math.min(1.18,Math.max(1,H/W)),bs=Math.round((hs<=6?88:hs<=9?80:78)*extra),cs=Math.round(W*(hs>9?.32:.36)*Math.min(1.1,extra)),R=W/2-bs/2-4,Ry=H/2-bs/2-4;
   const ib=x=>x.img?`<span class="ob-img">${x.img}</span>`:x.i?`<span class="ob-ic">${ic(x.i)}</span>`:"";
   const prox=followed.map(t=>({t,m:nextMatch(t)})).filter(x=>x.m&&x.m.date).sort((a,b)=>a.m.date-b.m.date).slice(0,4);
   const sub=state.orb.length>1?subNodo(n):`Fútbol base · temporada ${IDX.temporada||""}`;
@@ -2992,7 +3063,7 @@ function renderOrbita(app){
     <div class="toprow"><div class="grow"><h1${state.orb.length>1?' class="tn"':""}>${state.orb.length>1?esc(tituloNodo(n)):"Cantera Madrid"}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:""}</div>
     ${(()=>{const te=n.k==="team"&&TEAM.get(n.id);return te&&state.follows.includes(te.id)?`<button class="gearb" id="tavisos" aria-label="Avisos del equipo">${icons.bell}</button>`:`<button class="gearb" id="gear" aria-label="Ajustes">${icons.gear}</button>`})()}</div></header>
   <main class="orbmain">
-    <div class="orb" id="orb" style="width:${W}px;height:${W}px">
+    <div class="orb" id="orb" style="width:${W}px;height:${H}px">
       <div class="ob c" style="width:${cs}px;height:${cs}px;${N.c.col?`--eq:${N.c.col}`:""}" ${N.todo?'data-todo="1" role="button" tabindex="0"':""}>${ib(N.c)}<b>${esc(N.c.t)}</b>${N.c.big?`<span class="ob-big">${esc(N.c.big)}</span>`:""}${N.c.s?`<span class="ob-s">${esc(N.c.s)}</span>`:""}${N.todo?`<span class="ob-todo">ver todo</span>`:""}</div>
       ${N.h.map((x,i)=>{const dx=0,dy=0;
         return `<button class="ob${bs<=80?" peq":""}${x.ir?" nodo":""}${x.hot?" hot":""}" data-ob="${i}" style="width:${bs}px;height:${bs}px;--dx:${dx}px;--dy:${dy}px;--d:${i*35}ms;${x.col?`--eq:${x.col}`:""}">${ib(x)}<span class="ob-t">${esc(x.t)}</span>${x.v?`<span class="ob-v${x.o?" o-"+x.o:""}">${esc(x.v)}</span>`:""}</button>`}).join("")}
@@ -3013,7 +3084,7 @@ function renderOrbita(app){
   const clave="orbgiro:"+JSON.stringify(n);let off=Math.min(offMax,Math.max(offMin,ORB_GIRO[clave]??ini));
   const colocar=()=>{bolas.forEach((b,i)=>{let th=off+i*paso;let fuera=false;
       if(!cabe){if(th<-Math.PI+slot*.45){th=-Math.PI+slot*.45;fuera=true}else if(th>Math.PI-slot*.45){th=Math.PI-slot*.45;fuera=true}}
-      b.style.setProperty("--dx",Math.round(Math.sin(th)*R)+"px");b.style.setProperty("--dy",Math.round(-Math.cos(th)*R)+"px");b.classList.toggle("fuera",fuera)});ORB_GIRO[clave]=off;
+      b.style.setProperty("--dx",Math.round(Math.sin(th)*R)+"px");b.style.setProperty("--dy",Math.round(-Math.cos(th)*Ry)+"px");b.classList.toggle("fuera",fuera)});ORB_GIRO[clave]=off;
     const sl=Math.round(off/paso);if(ultSlot!==null&&sl!==ultSlot)sonar("tic");ultSlot=sl};
   colocar();requestAnimationFrame(()=>bolas.forEach(b=>b.classList.add("in")));
   const orbEl=$("#orb");let arr=null,movido=false;
@@ -3042,6 +3113,9 @@ function renderOrbita(app){
   $("#opanel").onclick=clicPanel;
   window.__ask=window.__preguntar=preguntarOrb;
   if(N.auto)N.auto();
+  clearInterval(window.__vivoT);
+  if(n.k==="match"){const t=TEAM.get(n.tid),m=t&&teamMatches(t).find(x=>firma(x)===n.fp);if(m&&ventanaVivo(t,m))window.__vivoT=setInterval(()=>{if(state.orb[state.orb.length-1]!==n||!$("#orb")){clearInterval(window.__vivoT);return}
+    const antes=JSON.stringify(vivoDe(m));cargarVivo(m.gid,true).then(()=>{if(JSON.stringify(vivoDe(m))!==antes&&$("#opanel").hidden)renderOrbita(app)})},60e3)}
   app.querySelectorAll("[data-ob]").forEach(b=>b.onclick=()=>{const x=N.h[+b.dataset.ob];
     if(x.ir){const tid=x.ir.id||x.ir.tid,t=tid&&TEAM.get(tid);
       // la burbuja crece hasta el centro antes de abrir su órbita
