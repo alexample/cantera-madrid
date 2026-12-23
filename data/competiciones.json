@@ -687,6 +687,13 @@
 },
 {
 "tipo": "Fútbol Sala",
+"codigo": "28984438",
+"nombre": "ALEVIN 2ª fase FS ",
+"categoria": "ALEVIN SALA",
+"incluida": false
+},
+{
+"tipo": "Fútbol Sala",
 "codigo": "28448881",
 "nombre": "COPA ALEVIN - fase final- FS ",
 "categoria": "ALEVIN SALA",
@@ -703,6 +710,13 @@
 "tipo": "Fútbol Sala",
 "codigo": "26750019",
 "nombre": "BENJAMIN 1ª Fase FS ",
+"categoria": "BENJAMIN SALA",
+"incluida": false
+},
+{
+"tipo": "Fútbol Sala",
+"codigo": "28984440",
+"nombre": "BENJAMIN 2ª Fase FS ",
 "categoria": "BENJAMIN SALA",
 "incluida": false
 },
@@ -764,6 +778,13 @@
 },
 {
 "tipo": "Fútbol Sala",
+"codigo": "28984443",
+"nombre": "PREFERENTE FEMENINO 2ª Fase FS ",
+"categoria": "PREFERENTE FEMENINO SALA",
+"incluida": false
+},
+{
+"tipo": "Fútbol Sala",
 "codigo": "28411135",
 "nombre": "COPA JUVENIL FEMENINO - Fase de grupos- FS ",
 "categoria": "JUVENIL FEMENINO SALA",
@@ -813,8 +834,22 @@
 },
 {
 "tipo": "Fútbol Sala",
+"codigo": "28984441",
+"nombre": "INFANTIL FEMENINO 2ª Fase FS ",
+"categoria": "INFANTIL FEMENINO SALA",
+"incluida": false
+},
+{
+"tipo": "Fútbol Sala",
 "codigo": "26750025",
 "nombre": "ALEVIN FEMENINO 1ª Fase FS ",
+"categoria": "ALEVIN FEMENINO SALA",
+"incluida": false
+},
+{
+"tipo": "Fútbol Sala",
+"codigo": "28984442",
+"nombre": "ALEVIN FEMENINO 2ª Fase FS ",
 "categoria": "ALEVIN FEMENINO SALA",
 "incluida": false
 },
