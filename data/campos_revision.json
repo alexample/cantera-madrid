@@ -1535,7 +1535,7 @@
 "instalacion": "Ciudad Deportiva del Rayo Vallecano",
 "dist_instalacion_km": 0.05,
 "navegacion": [
-40.376523,
+40.376529,
 -3.612689
 ],
 "tipo": "instalacion",
@@ -2079,11 +2079,11 @@
 ],
 "dist_rffm_direccion_km": 49.3,
 "aviso": "La dirección queda a 49.3 km, pero se mantiene la ubicación de la RFFM (hay una instalación deportiva en ese punto)",
-"instalacion": "pitch",
-"dist_instalacion_km": 0.1,
+"instalacion": "Futsal 3",
+"dist_instalacion_km": 0.27,
 "navegacion": [
-40.412627,
--3.67413
+40.413761,
+-3.672273
 ],
 "tipo": "instalacion",
 "corregido": false
@@ -2151,7 +2151,7 @@
 "instalacion": "Instalación Deportiva Municipal Canillas",
 "dist_instalacion_km": 0.06,
 "navegacion": [
-40.46938,
+40.469393,
 -3.648612
 ],
 "tipo": "instalacion",
@@ -2198,7 +2198,7 @@
 "dist_instalacion_km": 0.11,
 "navegacion": [
 40.376176,
--3.616885
+-3.616892
 ],
 "tipo": "instalacion",
 "corregido": false
@@ -2307,7 +2307,7 @@
 "instalacion": "Ciudad Deportiva del Rayo Vallecano",
 "dist_instalacion_km": 0.05,
 "navegacion": [
-40.376523,
+40.376529,
 -3.612689
 ],
 "tipo": "instalacion",
@@ -2772,7 +2772,7 @@
 "dist_instalacion_km": 0.11,
 "navegacion": [
 40.331528,
--3.744143
+-3.744159
 ],
 "tipo": "instalacion",
 "corregido": false
@@ -2859,7 +2859,7 @@
 "instalacion": "Ciudad Deportiva del Rayo Vallecano",
 "dist_instalacion_km": 0.05,
 "navegacion": [
-40.376523,
+40.376529,
 -3.612689
 ],
 "tipo": "instalacion",
@@ -2925,13 +2925,16 @@
 -3.649273
 ],
 "dist_rffm_direccion_km": 1.02,
-"instalacion": "pitch",
-"dist_instalacion_km": 0.06,
+"entrada": {
+"barrier": "gate"
+},
+"instalacion": "Agrupación Deportiva Oña Sanchinarro",
+"dist_instalacion_km": 0.04,
 "navegacion": [
-40.490167,
--3.660108
+40.490183,
+-3.65928
 ],
-"tipo": "instalacion",
+"tipo": "entrada",
 "corregido": false
 },
 "1406": {
@@ -3580,7 +3583,7 @@
 -3.705374
 ],
 "dist_rffm_direccion_km": 0.02,
-"instalacion": "sports_centre",
+"instalacion": "IDB Parque Arganzuela Escuela de Fútbol Madrid Río",
 "dist_instalacion_km": 0.14,
 "navegacion": [
 40.396174,
@@ -3990,13 +3993,16 @@
 -3.656227
 ],
 "dist_rffm_direccion_km": 0.08,
+"entrada": {
+"barrier": "gate"
+},
 "instalacion": "Centro Deportivo Municipal Wilfred Agbonavbare",
 "dist_instalacion_km": 0.09,
 "navegacion": [
-40.372223,
--3.656214
+40.372485,
+-3.656548
 ],
-"tipo": "instalacion",
+"tipo": "entrada",
 "corregido": false
 },
 "1433": {
@@ -4788,16 +4794,16 @@
 "dist_rffm_direccion_km": 0.3,
 "entrada": {
 "barrier": "gate",
-"bicycle": "yes",
-"foot": "no",
+"bicycle": "no",
+"foot": "yes",
 "locked": "yes",
-"motor_vehicle": "yes"
+"motor_vehicle": "no"
 },
-"instalacion": "pitch",
-"dist_instalacion_km": 0.15,
+"instalacion": "Alfredo Di Stefano Complejo deportivo",
+"dist_instalacion_km": 0.22,
 "navegacion": [
-40.231171,
--3.760666
+40.231665,
+-3.760491
 ],
 "tipo": "entrada",
 "corregido": false
@@ -5934,16 +5940,16 @@
 "dist_rffm_direccion_km": 0.3,
 "entrada": {
 "barrier": "gate",
-"bicycle": "yes",
-"foot": "no",
+"bicycle": "no",
+"foot": "yes",
 "locked": "yes",
-"motor_vehicle": "yes"
+"motor_vehicle": "no"
 },
-"instalacion": "pitch",
-"dist_instalacion_km": 0.15,
+"instalacion": "Alfredo Di Stefano Complejo deportivo",
+"dist_instalacion_km": 0.22,
 "navegacion": [
-40.231171,
--3.760666
+40.231665,
+-3.760491
 ],
 "tipo": "entrada",
 "corregido": false
@@ -8073,16 +8079,13 @@
 ],
 "dist_rffm_direccion_km": 0.97,
 "entrada": {
-"addr:housenumber": "6",
-"addr:street": "Calle del Puerto de Balbarán",
-"barrier": "gate",
-"entrance": "main"
+"barrier": "gate"
 },
-"instalacion": "Instalación Deportiva Municipal Básica Palomeras Bajas",
-"dist_instalacion_km": 0.23,
+"instalacion": "Instalación Deportiva Municipal Básica Puerto Balbarán",
+"dist_instalacion_km": 0.08,
 "navegacion": [
-40.37822,
--3.660414
+40.376913,
+-3.658541
 ],
 "tipo": "entrada",
 "corregido": false
@@ -8104,7 +8107,7 @@
 "instalacion": "Ciudad Deportiva del Rayo Vallecano",
 "dist_instalacion_km": 0.05,
 "navegacion": [
-40.376523,
+40.376529,
 -3.612689
 ],
 "tipo": "instalacion",
@@ -8393,11 +8396,11 @@
 -3.762538
 ],
 "dist_rffm_direccion_km": 0.41,
-"instalacion": "Complejo Polideportivo Las Américas",
-"dist_instalacion_km": 0.14,
+"instalacion": "Campo  de football Las Américas",
+"dist_instalacion_km": 0.13,
 "navegacion": [
-40.234005,
--3.760939
+40.234254,
+-3.761147
 ],
 "tipo": "instalacion",
 "corregido": false
