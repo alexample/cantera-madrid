@@ -225,6 +225,26 @@ def temporada_actual(temporadas):
     return str(t["cod_temporada"]), t.get("nombre")
 
 
+def temporada_guardada():
+    """Código y nombre de la temporada de los datos ya publicados (índice o ficheros de grupo)."""
+    try:
+        ix = json.load(open(os.path.join(DATA, "indice.json"), encoding="utf-8"))
+    except Exception:
+        ix = {}
+    cod = str(ix.get("temp_id") or "")
+    if not cod:
+        import glob
+        for f in sorted(glob.glob(os.path.join(DATA, "g", "*.json")))[:20]:
+            try:
+                t = json.load(open(f, encoding="utf-8")).get("temp")
+            except Exception:
+                t = None
+            if t:
+                cod = str(t)
+                break
+    return (cod or None), ix.get("temporada")
+
+
 def categoria(c):
     texto = norm(c.get("NombreCategoria")) + " | " + norm(c.get("nombre"))
     if any(x in texto for x in EXCLUIR):
@@ -247,7 +267,14 @@ def main():
 
     os.makedirs(os.path.join(DATA, "g"), exist_ok=True)
     t0 = time.time()
-    temporada, etiqueta = temporada_actual(api("/api/seasons"))
+    try:
+        temporada, etiqueta = temporada_actual(api("/api/seasons"))
+    except Exception as e:
+        # Desde finales de diciembre la RFFM responde 403 a /api/seasons desde GitHub: se usa la temporada ya conocida
+        temporada, etiqueta = temporada_guardada()
+        if not temporada:
+            raise
+        print(f"::warning::/api/seasons no responde ({e}); se usa la temporada guardada {etiqueta} ({temporada})", flush=True)
     tipos = api("/api/game-types")
     # Fútbol 11 y fútbol 7 (hay ligas femeninas Infantil/Cadete/Juvenil de F7)
     f11 = [t for t in tipos if re.search(r"\b(11|7)\b", str(t.get("nombre")).replace("-", " "))] or tipos[:1]
@@ -377,7 +404,7 @@ def main():
             json.dump(g, fh, ensure_ascii=False, separators=(",", ":"))
 
     indice = {
-        "temporada": etiqueta, "act": ahora,
+        "temporada": etiqueta, "temp_id": temporada, "act": ahora,
         "grupos": {g["id"]: [g["cat"], g["competicion"], g["grupo"], g["fem"], g["comp"], g["tj"], g["temp"]] for g in hechos},
         "equipos": [[e["id"], e["n"], e["c"], e["g"], e.get("campo", ""), escudos.get(e["id"], "")] for e in equipos.values()],
         "campos": {k: v for k, v in campos.items() if k in usados},
