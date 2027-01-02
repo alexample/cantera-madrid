@@ -225,6 +225,25 @@ def temporada_actual(temporadas):
     return str(t["cod_temporada"]), t.get("nombre")
 
 
+def grupos_guardados(a):
+    """Grupos ya publicados, con lo necesario para volver a leer sus páginas."""
+    import glob
+    out = []
+    for f in sorted(glob.glob(os.path.join(DATA, "g", "*.json"))):
+        try:
+            d = json.load(open(f, encoding="utf-8"))
+        except Exception:
+            continue
+        if not all(d.get(k) for k in ("id", "comp", "tj", "temp", "cat")):
+            continue
+        if a.solo_categoria and d["cat"] != a.solo_categoria[:3]:
+            continue
+        g = {k: d.get(k) for k in ("id", "comp", "tj", "temp", "cat", "competicion", "grupo", "fem")}
+        g["_gol"] = bool(d.get("gol"))
+        out.append(g)
+    return out
+
+
 def temporada_guardada():
     """Código y nombre de la temporada de los datos ya publicados (índice o ficheros de grupo)."""
     try:
@@ -275,38 +294,49 @@ def main():
         if not temporada:
             raise
         print(f"::warning::/api/seasons no responde ({e}); se usa la temporada guardada {etiqueta} ({temporada})", flush=True)
-    tipos = api("/api/game-types")
-    # Fútbol 11 y fútbol 7 (hay ligas femeninas Infantil/Cadete/Juvenil de F7)
-    f11 = [t for t in tipos if re.search(r"\b(11|7)\b", str(t.get("nombre")).replace("-", " "))] or tipos[:1]
-    print("Temporada", etiqueta, temporada, "· tipos", [t.get("nombre") for t in f11], flush=True)
+    sin_catalogo = False
+    try:
+        tipos = api("/api/game-types")
+        # Fútbol 11 y fútbol 7 (hay ligas femeninas Infantil/Cadete/Juvenil de F7)
+        f11 = [t for t in tipos if re.search(r"\b(11|7)\b", str(t.get("nombre")).replace("-", " "))] or tipos[:1]
+        print("Temporada", etiqueta, temporada, "· tipos", [t.get("nombre") for t in f11], flush=True)
 
-    grupos = []
-    todas = []
-    for t in tipos:
-        tj = str(t["codigo_tipo_juego"])
-        lista = api("/api/competitions", {"temporada": temporada, "tipojuego": tj}) or []
-        es_f11 = t in f11
-        for c in lista:
-            cat = categoria(c) if es_f11 else None
-            todas.append({"tipo": t.get("nombre"), "codigo": str(c.get("codigo")), "nombre": c.get("nombre"),
-                          "categoria": c.get("NombreCategoria"), "incluida": bool(cat)})
-        if not es_f11:
-            continue
-        for c in lista:
-            cat = categoria(c)
-            if not cat or (a.solo_categoria and cat[0] != a.solo_categoria[:3]):
+        grupos = []
+        todas = []
+        for t in tipos:
+            tj = str(t["codigo_tipo_juego"])
+            lista = api("/api/competitions", {"temporada": temporada, "tipojuego": tj}) or []
+            es_f11 = t in f11
+            for c in lista:
+                cat = categoria(c) if es_f11 else None
+                todas.append({"tipo": t.get("nombre"), "codigo": str(c.get("codigo")), "nombre": c.get("nombre"),
+                              "categoria": c.get("NombreCategoria"), "incluida": bool(cat)})
+            if not es_f11:
                 continue
-            fem = "FEMENIN" in norm(c.get("NombreCategoria")) + norm(c.get("nombre"))
-            for g in api("/api/groups", {"competicion": c["codigo"]}) or []:
-                grupos.append({
-                    "id": str(g["codigo"]), "comp": str(c["codigo"]), "tj": tj, "temp": temporada,
-                    "cat": cat[0], "competicion": (c.get("nombre") or "").strip(),
-                    "grupo": (g.get("nombre") or "").strip(), "fem": fem,
-                    "_gol": str(g.get("clasificacion_goleadores")) == "1",
-                })
+            for c in lista:
+                cat = categoria(c)
+                if not cat or (a.solo_categoria and cat[0] != a.solo_categoria[:3]):
+                    continue
+                fem = "FEMENIN" in norm(c.get("NombreCategoria")) + norm(c.get("nombre"))
+                for g in api("/api/groups", {"competicion": c["codigo"]}) or []:
+                    grupos.append({
+                        "id": str(g["codigo"]), "comp": str(c["codigo"]), "tj": tj, "temp": temporada,
+                        "cat": cat[0], "competicion": (c.get("nombre") or "").strip(),
+                        "grupo": (g.get("nombre") or "").strip(), "fem": fem,
+                        "_gol": str(g.get("clasificacion_goleadores")) == "1",
+                    })
+    except urllib.error.HTTPError as e:
+        # La RFFM bloquea a veces su API de catálogo (/api/...) desde GitHub. Las páginas de cada grupo siguen
+        # funcionando, así que se actualizan los grupos ya conocidos (no se descubren grupos nuevos hasta que vuelva).
+        if e.code not in (401, 403, 429):
+            raise
+        sin_catalogo = True
+        grupos = grupos_guardados(a)
+        print(f"::warning::La API de catálogo de la RFFM responde {e.code}: se actualizan los {len(grupos)} grupos ya conocidos", flush=True)
     if a.max_grupos:
         grupos = grupos[: a.max_grupos]
-    json.dump(todas, open(os.path.join(DATA, "competiciones.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    if not sin_catalogo:
+        json.dump(todas, open(os.path.join(DATA, "competiciones.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(len(grupos), "grupos", flush=True)
 
     def leer(g):
